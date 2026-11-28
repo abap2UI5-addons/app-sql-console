@@ -1,5 +1,7 @@
 {
   "global": {
+    // vendored by .github/scripts/vendor-mirror.mjs - never edited here
+    "noIssues": ["/../../src/abap/00/"],
     "files": "/../../src/**/*.*",
     // the native console reads CDS associations through DDIC APIs that 7.02
     // does not have - auto_downport removes src/native from the 702 branch

@@ -1,5 +1,7 @@
 {
   "global": {
+    // vendored by .github/scripts/vendor-mirror.mjs - never edited here
+    "noIssues": ["/../../src/abap/00/"],
     "files": "/../../src/**/*.*",
     // src/native, the native SQL console (ADBC, derived from ZTOAD), is
     // Standard ABAP only by design: ABAP Cloud forbids EXEC SQL and releases
