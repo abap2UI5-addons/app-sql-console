@@ -44,7 +44,7 @@ class z2ui5_cl_sql_native_console_st definition
              layout_size type string,
              title type string,
              wide_filter_string type string,
-             filters type z2ui5_cl_sql_context=>ty_t_filter_multi,
+             filters type z2ui5_cl_uik_util_context=>ty_t_filter_multi,
            end of t_results_pane.
 
     class-methods instance

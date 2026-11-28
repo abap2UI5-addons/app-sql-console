@@ -168,7 +168,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     TRY.
         z2ui5_cl_sql_query=>parse( `DELETE FROM t100` ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_sql_error ##NO_HANDLER.
+      CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -178,7 +178,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     TRY.
         z2ui5_cl_sql_query=>parse( `SELECT carrid` ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_sql_error ##NO_HANDLER.
+      CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -232,14 +232,14 @@ CLASS ltcl_parser IMPLEMENTATION.
 
     " a field without a table prefix, renamed with AS - the column was
     " looked up as `HANDLE AS H` and the query refused
-    DATA(ls_result) = z2ui5_cl_sql_query=>run( `SELECT handle AS h FROM z2ui5_t_33` ).
+    DATA(ls_result) = z2ui5_cl_sql_query=>run( `SELECT handle AS h FROM z2ui5_t_uk4` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( ls_result-fieldlist )
                                         exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = ls_result-fieldlist[ 1 ]-ref_field
                                         exp = `H` ).
     cl_abap_unit_assert=>assert_equals( act = ls_result-fieldlist[ 1 ]-ref_table
-                                        exp = `Z2UI5_T_33` ).
+                                        exp = `Z2UI5_T_UK4` ).
 
   ENDMETHOD.
 
@@ -273,7 +273,7 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD parse_escaped_quote.
 
     DATA(lt_clauses) = z2ui5_cl_sql_query=>parse(
-        `SELECT CASE WHEN uname = 'o''neil' THEN 'it''s me' ELSE 'no' END AS n FROM z2ui5_t_33 WHERE uname <> 'O''Neil'` ).
+        `SELECT CASE WHEN uname = 'o''neil' THEN 'it''s me' ELSE 'no' END AS n FROM z2ui5_t_uk4 WHERE uname <> 'O''Neil'` ).
 
     cl_abap_unit_assert=>assert_equals( act = lt_clauses[ 1 ]-select_list
                                         exp = `CASE WHEN UNAME = 'o''neil' THEN 'it''s me' ELSE 'no' END AS N` ).
@@ -302,7 +302,7 @@ CLASS ltcl_parser IMPLEMENTATION.
 
     " a comma or a double blank inside a literal is not a separator
     DATA(lt_clauses) = z2ui5_cl_sql_query=>parse(
-        `SELECT CASE WHEN uname = 'a, b' THEN 'x  y' ELSE 'end' END AS n FROM z2ui5_t_33` ).
+        `SELECT CASE WHEN uname = 'a, b' THEN 'x  y' ELSE 'end' END AS n FROM z2ui5_t_uk4` ).
     DATA(ls_target) = z2ui5_cl_sql_query=>build_target( lt_clauses[ 1 ] ).
 
     cl_abap_unit_assert=>assert_equals( act = ls_target-select_list
@@ -420,7 +420,7 @@ CLASS ltcl_parser IMPLEMENTATION.
         z2ui5_cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 99999999999 ROWS`
                                    max_rows = 100 ).
         cl_abap_unit_assert=>fail( `a row count beyond type i must raise` ).
-      CATCH z2ui5_cx_sql_error ##NO_HANDLER.
+      CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -527,7 +527,7 @@ CLASS ltcl_parser IMPLEMENTATION.
         z2ui5_cl_sql_query=>get_order( order_by     = `CONNID`
                                        it_fieldlist = VALUE #( ( field = `F000001` ref_field = `CARRID` ) ) ).
         cl_abap_unit_assert=>fail( `ORDER BY a column outside the result must raise` ).
-      CATCH z2ui5_cx_sql_error ##NO_HANDLER.
+      CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -537,16 +537,16 @@ CLASS ltcl_parser IMPLEMENTATION.
     " the ORDER BY of a segment in the middle sorted that segment only
     TRY.
         z2ui5_cl_sql_query=>run(
-            `SELECT handle FROM z2ui5_t_33 ORDER BY handle UNION SELECT handle FROM z2ui5_t_33` ).
+            `SELECT handle FROM z2ui5_t_uk4 ORDER BY handle UNION SELECT handle FROM z2ui5_t_uk4` ).
         cl_abap_unit_assert=>fail( `ORDER BY before the last SELECT of a UNION must raise` ).
-      CATCH z2ui5_cx_sql_error ##NO_HANDLER.
+      CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
 
 ENDCLASS.
 
-"! The history parse (z2ui5_cl_sql_context=>xml_srtti_parse): a stored
+"! The history parse (z2ui5_cl_uik_util_context=>xml_srtti_parse): a stored
 "! document is read back only when it names no class but the S-RTTI ones
 CLASS ltcl_srtti DEFINITION FINAL FOR TESTING
   DURATION SHORT
@@ -559,7 +559,7 @@ CLASS ltcl_srtti DEFINITION FINAL FOR TESTING
     METHODS refuses_char_reference FOR TESTING RAISING cx_static_check.
     METHODS refuses_doctype FOR TESTING RAISING cx_static_check.
 
-    "! the document must be refused by the class check - a z2ui5_cx_sql_error
+    "! the document must be refused by the class check - a z2ui5_cx_uik_util_error
     METHODS assert_refused
       IMPORTING
         val TYPE string.
@@ -572,9 +572,9 @@ CLASS ltcl_srtti IMPLEMENTATION.
   METHOD assert_refused.
 
     TRY.
-        z2ui5_cl_sql_context=>xml_srtti_parse( val ).
+        z2ui5_cl_uik_util_context=>xml_srtti_parse( val ).
         cl_abap_unit_assert=>fail( `the document must be refused` ).
-      CATCH z2ui5_cx_sql_error INTO DATA(lx).
+      CATCH z2ui5_cx_uik_util_error INTO DATA(lx).
         " by the class check - not by a transformation that already ran
         cl_abap_unit_assert=>assert_char_cp( act = lx->get_text( )
                                              exp = `*not part of S-RTTI*` ).
@@ -586,8 +586,8 @@ CLASS ltcl_srtti IMPLEMENTATION.
 
     DATA(lt_data) = VALUE string_table( ( `A` ) ( `B` ) ).
 
-    DATA(lr_back) = z2ui5_cl_sql_context=>xml_srtti_parse(
-        z2ui5_cl_sql_context=>xml_srtti_stringify( lt_data ) ).
+    DATA(lr_back) = z2ui5_cl_uik_util_context=>xml_srtti_parse(
+        z2ui5_cl_uik_util_context=>xml_srtti_stringify( lt_data ) ).
 
     FIELD-SYMBOLS <back> TYPE string_table.
     ASSIGN lr_back->* TO <back>.
@@ -599,13 +599,13 @@ CLASS ltcl_srtti IMPLEMENTATION.
   METHOD refuses_other_class.
 
     " the same document, its S-RTTI objects named as objects of another class
-    DATA lo_srtti TYPE REF TO z2ui5_cl_sql_srt_type.
+    DATA lo_srtti TYPE REF TO z2ui5_cl_uik_srt_type.
     DATA(lo_ref) = CAST cl_abap_refdescr( cl_abap_typedescr=>describe_by_data( lo_srtti ) ).
     DATA(lv_class) = lo_ref->get_referenced_type( )->get_relative_name( ).
     DATA(lv_prefix) = substring( val = lv_class
                                  len = strlen( lv_class ) - strlen( `TYPE` ) ).
 
-    DATA(lv_xml) = z2ui5_cl_sql_context=>xml_srtti_stringify( VALUE string_table( ( `A` ) ) ).
+    DATA(lv_xml) = z2ui5_cl_uik_util_context=>xml_srtti_stringify( VALUE string_table( ( `A` ) ) ).
     cl_abap_unit_assert=>assert_char_cp( act = to_upper( lv_xml )
                                          exp = |*{ lv_prefix }*| ).
     REPLACE ALL OCCURRENCES OF lv_prefix IN lv_xml WITH `ZCL_OTHER_` IGNORING CASE.
@@ -650,7 +650,7 @@ CLASS ltcl_history DEFINITION FINAL FOR TESTING
   RISK LEVEL DANGEROUS.
 
   PRIVATE SECTION.
-    DATA mt_saved TYPE z2ui5_cl_sql_db=>ty_t_db.
+    DATA mt_saved TYPE z2ui5_cl_uik_util_db=>ty_t_db.
 
     METHODS setup.
     METHODS teardown.
@@ -673,7 +673,7 @@ CLASS ltcl_history IMPLEMENTATION.
 
   METHOD setup.
 
-    mt_saved = z2ui5_cl_sql_db=>load_multi_by_handle( uname  = sy-uname
+    mt_saved = z2ui5_cl_uik_util_db=>load_multi_by_handle( uname  = sy-uname
                                                        handle = z2ui5_cl_sql_history_api=>c_handle_history ).
     z2ui5_cl_sql_history_api=>db_delete( ).
 
@@ -683,7 +683,7 @@ CLASS ltcl_history IMPLEMENTATION.
 
     z2ui5_cl_sql_history_api=>db_delete( ).
     IF mt_saved IS NOT INITIAL.
-      MODIFY z2ui5_t_33 FROM TABLE @mt_saved.
+      MODIFY z2ui5_t_uk4 FROM TABLE @mt_saved.
       COMMIT WORK AND WAIT.
     ENDIF.
 
@@ -723,7 +723,7 @@ CLASS ltcl_history IMPLEMENTATION.
     " an entry written before the result got a document of its own
     DATA(ls_entry) = entry( 2 ).
     ls_entry-uname = sy-uname.
-    z2ui5_cl_sql_db=>save( uname   = sy-uname
+    z2ui5_cl_uik_util_db=>save( uname   = sy-uname
                             handle  = z2ui5_cl_sql_history_api=>c_handle_history
                             handle2 = ls_entry-uuid
                             data    = ls_entry ).
@@ -764,7 +764,7 @@ CLASS ltcl_history IMPLEMENTATION.
     z2ui5_cl_sql_history_api=>db_delete( ).
 
     cl_abap_unit_assert=>assert_initial(
-        z2ui5_cl_sql_db=>load_multi_by_handle( uname  = sy-uname
+        z2ui5_cl_uik_util_db=>load_multi_by_handle( uname  = sy-uname
                                                 handle = z2ui5_cl_sql_history_api=>c_handle_history ) ).
 
   ENDMETHOD.

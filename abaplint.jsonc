@@ -1,7 +1,5 @@
 {
   "global": {
-    // vendored by .github/scripts/vendor-mirror.mjs - never edited here
-    "noIssues": ["/src/abap/00/"],
     "files": "/src/**/*.*"
   },
   "dependencies": [
@@ -12,16 +10,15 @@
     },
     {
       "url": "https://github.com/abap2UI5/abap2UI5",
-      // the framework's main branch, declared rather than left off (abap2UI5
-      // CONVENTIONS §9): this repository has no release pin and no bump
-      // workflow for one yet
-      "branch": "main",
+      "branch": "1.151.0",
       "folder": "/abap2UI5",
-      "files": "/src/**/*.*"
+      "files": "/src/0[0-2]/**/*.*"
     },
     {
-      "url": "https://github.com/abap2UI5-addons/popups",
-      "folder": "/popups",
+      // ui-kit: the popups and the utilities (context, xlsx, the key/value store)
+      "url": "https://github.com/abap2UI5-addons/ui-kit",
+      "branch": "main",
+      "folder": "/ui-kit",
       "files": "/src/**/*.*"
     }
   ],
