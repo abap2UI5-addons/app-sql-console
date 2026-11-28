@@ -34,7 +34,7 @@ management:
 * **Nothing from the core's frozen `src/99/01`.** `z2ui5_cl_util*`,
   `z2ui5_cx_util_error` and `z2ui5_t_91` are kept in abap2UI5 for
   compatibility only. The ajson and S-RTTI classes the context calls
-  (`z2ui5_cl_ajson`, `z2ui5_cl_srt_*`) are the core's own and always present.
+  (`z2ui5_cl_ui5_ajson`, `z2ui5_cl_ui5_srt_*`) are the core's own and always present.
 * **New methods are added locally** to `z2ui5_cl_sql_context`; if abap-util
   already has the method, copy it from there with its private helpers. A
   periodic sync merges local additions back into abap-util.
@@ -82,7 +82,7 @@ of the current user whose content names the same user and id, and
 `z2ui5_cl_sql_context=>xml_srtti_parse` refuses (raises
 `z2ui5_cx_sql_error`) any document that names a class outside S-RTTI
 (`xml_srtti_check_classes` - the core's prefix is derived from
-`z2ui5_cl_srt_typedescr` by type). Every caller of the parse catches that
+`z2ui5_cl_ui5_srt_type` by type). Every caller of the parse catches that
 exception; a new reader of stored documents must go through the same parse.
 
 ## Coding Style

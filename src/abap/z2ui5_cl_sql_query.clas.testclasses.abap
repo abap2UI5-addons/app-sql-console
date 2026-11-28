@@ -599,11 +599,11 @@ CLASS ltcl_srtti IMPLEMENTATION.
   METHOD refuses_other_class.
 
     " the same document, its S-RTTI objects named as objects of another class
-    DATA lo_srtti TYPE REF TO z2ui5_cl_srt_typedescr.
+    DATA lo_srtti TYPE REF TO z2ui5_cl_ui5_srt_type.
     DATA(lo_ref) = CAST cl_abap_refdescr( cl_abap_typedescr=>describe_by_data( lo_srtti ) ).
     DATA(lv_class) = lo_ref->get_referenced_type( )->get_relative_name( ).
     DATA(lv_prefix) = substring( val = lv_class
-                                 len = strlen( lv_class ) - strlen( `TYPEDESCR` ) ).
+                                 len = strlen( lv_class ) - strlen( `TYPE` ) ).
 
     DATA(lv_xml) = z2ui5_cl_sql_context=>xml_srtti_stringify( VALUE string_table( ( `A` ) ) ).
     cl_abap_unit_assert=>assert_char_cp( act = to_upper( lv_xml )

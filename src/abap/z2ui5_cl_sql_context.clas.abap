@@ -976,7 +976,7 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
     ELSE.
 
       TRY.
-          CALL METHOD z2ui5_cl_srt_typedescr=>(`CREATE_BY_DATA_OBJECT`)
+          CALL METHOD z2ui5_cl_ui5_srt_type=>(`CREATE_BY_DATA_OBJECT`)
             EXPORTING
               data_object = data
             RECEIVING
@@ -1244,13 +1244,16 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
     ENDIF.
 
     " the class name prefixes S-RTTI writes: the copy in the abap2UI5 core -
-    " by type, so a namespace rename carries it - and the original project
-    DATA lo_srtti TYPE REF TO z2ui5_cl_srt_typedescr.
+    " by type, so a namespace rename carries it - and the original project.
+    " The core names its copy Z2UI5_CL_UI5_SRT_TYPE, _STRUCT, ... (the
+    " `descr` of the original went in 2026-11): its prefix is that name
+    " without TYPE
+    DATA lo_srtti TYPE REF TO z2ui5_cl_ui5_srt_type.
     DATA(lo_srtti_ref) = CAST cl_abap_refdescr( cl_abap_typedescr=>describe_by_data( lo_srtti ) ).
     DATA(lv_core_class) = lo_srtti_ref->get_referenced_type( )->get_relative_name( ).
     DATA(lt_allowed) = VALUE string_table(
         ( substring( val = lv_core_class
-                     len = strlen( lv_core_class ) - strlen( `TYPEDESCR` ) ) )
+                     len = strlen( lv_core_class ) - strlen( `TYPE` ) ) )
         ( `ZCL_SRTTI_` ) ).
 
     " every namespace declaration, xmlns="..." or xmlns:p="..."
