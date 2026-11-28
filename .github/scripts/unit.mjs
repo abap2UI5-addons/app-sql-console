@@ -45,20 +45,16 @@ const CONFIG = {
   // checkouts under WORK; the first one is the abap2UI5 tree everything is
   // built in, the others are what this repository builds on
   repos: [
-    { name: "abap2UI5", url: "https://github.com/abap2UI5/abap2UI5", ref: "main" },
-    { name: "abap2UI5-ext", url: "https://github.com/abap2UI5/abap2UI5-ext", ref: "main" },
-    { name: "layout-management", url: "https://github.com/abap2UI5-addons/layout-management", ref: "main" },
-    { name: "popups", url: "https://github.com/abap2UI5-addons/popups", ref: "main" },
-    { name: "custom-controls", url: "https://github.com/abap2UI5-addons/custom-controls", ref: "main" },
+    // the release the abaplint configs pin, moved with them by
+    // scripts/core-pin.mjs (abap2UI5 CONVENTIONS §9)
+    { name: "abap2UI5", url: "https://github.com/abap2UI5/abap2UI5", ref: "1.151.0" },
+    { name: "ui-kit", url: "https://github.com/abap2UI5-addons/ui-kit", ref: "main" },
   ],
   // copied into <abap2UI5>/src/<into>/: entries relative to <from>/src
   // src/native is left out: its ADT data-preview classes are on-premise
   // only and do not pass the downport of the abap2UI5 tree
   packages: [
-    { into: "zz_abap2ui5_ext", from: path.join(WORK, "abap2UI5-ext"), entries: ["."] },
-    { into: "zz_layout_management", from: path.join(WORK, "layout-management"), entries: ["."] },
-    { into: "zz_popups", from: path.join(WORK, "popups"), entries: ["."] },
-    { into: "zz_custom_controls", from: path.join(WORK, "custom-controls"), entries: ["."] },
+    { into: "zz_ui_kit", from: path.join(WORK, "ui-kit"), entries: ["."] },
     { into: "zz_sql_console", from: ROOT, entries: ["package.devc.xml",  "abap"] },
   ],
 };

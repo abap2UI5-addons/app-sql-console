@@ -212,6 +212,16 @@ class on_wide_filtering definition
     aliases: event_name for event~event_name.
 
 endclass.
+class on_export definition
+                create public ##CLASS_FINAL.
+
+  public section.
+
+    interfaces: event.
+
+    aliases: event_name for event~event_name.
+
+endclass.
 class user_approval definition
                     create public ##CLASS_FINAL.
 
@@ -227,7 +237,7 @@ class user_approval definition
 
   protected section.
 
-    data a_confirmation_popup type ref to z2ui5_cl_popup_to_confirm.
+    data a_confirmation_popup type ref to z2ui5_cl_uik_pop_confirm.
 
 endclass.
 interface popup_dialog.
@@ -249,7 +259,7 @@ class error_acknowledged_interaction definition
 
   protected section.
 
-    data a_downcasted_ref type ref to z2ui5_cl_popup_error ##NEEDED. "as a safeguard that we are actually handling the intended popup
+    data a_downcasted_ref type ref to z2ui5_cl_uik_pop_error ##NEEDED. "as a safeguard that we are actually handling the intended popup
 
 endclass.
 class sql_statement definition
@@ -366,7 +376,7 @@ class history implementation.
       into @data(data).
 
     r_val = value #( base corresponding #( data )
-                     data = z2ui5_cl_sql_context=>xml_srtti_parse( z2ui5_cl_sql_context=>conv_get_string_by_xstring( data-serialized_results ) ) ).
+                     data = z2ui5_cl_uik_util_context=>xml_srtti_parse( z2ui5_cl_uik_util_context=>conv_get_string_by_xstring( data-serialized_results ) ) ).
 
   endmethod.
   method insert_new.
@@ -384,7 +394,7 @@ class history implementation.
                                               created_at = utclong_current( )
                                               created_by = cl_abap_syst=>get_user_name( )
                                               rows_no = lines( <results> )
-                                              serialized_results = z2ui5_cl_sql_context=>conv_get_xstring_by_string( z2ui5_cl_sql_context=>xml_srtti_stringify( <results> ) ) ).
+                                              serialized_results = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( z2ui5_cl_uik_util_context=>xml_srtti_stringify( <results> ) ) ).
 
     insert into z2ui5_t_32
       values @new_entry.
@@ -617,7 +627,7 @@ class data_result_view implementation.
 
     if <data> is assigned.
 
-      data(fields) = z2ui5_cl_sql_context=>rtti_get_t_attri_by_any( <data> ).
+      data(fields) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( <data> ).
 
       data(table) = me->a_parser->ele( n = `Table` ns = `table`
                         )->a( n = `id` v = `previewTab`
@@ -650,17 +660,11 @@ class data_result_view implementation.
 
             te_overflow_toolbar->tag( `ToolbarSpacer` ).
 
-            " the control's XML element belongs to custom-controls, which
-            " delivers the matching JavaScript; it turns the upper-case ABAP
-            " field names into the names the exporter reads, and omit_initial
-            " keeps the settings left initial out of the workbook description
-            z2ui5_cl_cci_spreadsheet=>render(
-                view    = te_overflow_toolbar
-                tableid = `previewTab`
-                icon    = `sap-icon://excel-attachment`
-                type    = `Emphasized` ##NO_TEXT
-                columns = me->a_ui5_client->_bind( val          = i_state->results_pane-column_config
-                                                   omit_initial = abap_true ) ).
+            te_overflow_toolbar->tag( `Button`
+                )->a( n = `tooltip` v = |{ 'Export to Excel'(017) }|
+                )->a( n = `press` v = me->a_ui5_client->_event( on_export=>event_name( ) )
+                )->a( n = `icon` v = `sap-icon://excel-attachment`
+                )->a( n = `type` v = `Emphasized` ) ##NO_TEXT.
 
         data(columns) = table->ele( n = `columns` ns = `table` ).
 
@@ -757,12 +761,8 @@ class on_run implementation.
 
     state->results_pane = value #( base state->results_pane
                                    output_data = state->results_pane-db_data
-                                   column_config = value #( for <e> in result-line_type->components
-                                                            ( label = <e>-name
-                                                              property = <e>-name
-                                                              type = `String` ) ) ##NO_TEXT
-                                   filters = z2ui5_cl_sql_context=>filter_get_multi_by_data( <table> )
-                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_sql_context=>c_trim( lines( <table> ) ) }| ).
+                                   filters = z2ui5_cl_uik_util_context=>filter_get_multi_by_data( <table> )
+                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_uik_util_context=>c_trim( lines( <table> ) ) }| ).
 
     new data_result_view( i_state = state
                           i_ui5_client = i_ui5_client )->redraw( ).
@@ -818,7 +818,7 @@ class on_delete_history_items implementation.
 
       else.
 
-        i_ui5_client->nav_app_call( z2ui5_cl_popup_to_confirm=>factory( conv #( 'Delete selected history entries from database?'(013) ) ) ).
+        i_ui5_client->nav_app_call( z2ui5_cl_uik_pop_confirm=>factory( conv #( 'Delete selected history entries from database?'(013) ) ) ).
 
         state->event_awaiting_response = me->event_name( ).
 
@@ -842,25 +842,19 @@ class on_load_history_item implementation.
     try.
         data(previous_result) = new history( )->get_rslt_data_for_current_user( state->history_pane-items[ key by_key
                                                                                                            id = exact #( i_ui5_client->get_event_arg( 1 ) ) ]-id ).
-      catch z2ui5_cx_sql_error into data(parse_error).
+      catch z2ui5_cx_uik_util_error into data(parse_error).
         i_ui5_client->message_box_display( text = parse_error->get_text( )
                                            type = `error` ).
         return.
     endtry.
-
-    data(line_type) = cast cl_abap_structdescr( cast cl_abap_tabledescr( cl_abap_typedescr=>describe_by_data_ref( previous_result-data ) )->get_table_line_type( ) ).
 
     assign previous_result-data->* to <table>.
 
     state->results_pane = value #( base state->results_pane
                                    db_data = previous_result-data
                                    output_data = previous_result-data
-                                   column_config = value #( for <e> in line_type->components
-                                                            ( label = <e>-name
-                                                              property = <e>-name
-                                                              type = `String` ) ) ##NO_TEXT
-                                   filters = z2ui5_cl_sql_context=>filter_get_multi_by_data( <table> )
-                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_sql_context=>c_trim( lines( <table> ) ) }| ).
+                                   filters = z2ui5_cl_uik_util_context=>filter_get_multi_by_data( <table> )
+                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_uik_util_context=>c_trim( lines( <table> ) ) }| ).
 
     new data_result_view( i_state = state
                           i_ui5_client = i_ui5_client )->redraw( ).
@@ -940,7 +934,34 @@ class error_acknowledged_interaction implementation.
   endmethod.
   method ui_interaction~id.
 
-    r_val = `\CLASS=Z2UI5_CL_POPUP_ERROR`.
+    r_val = `\CLASS=Z2UI5_CL_UIK_POP_ERROR`.
+
+  endmethod.
+
+endclass.
+class on_export implementation.
+
+  method event~handle.
+
+    field-symbols <data> type any table.
+
+    data(state) = z2ui5_cl_sql_native_console_st=>instance( ).
+
+    if state->results_pane-output_data is not bound.
+      i_ui5_client->message_toast_display( 'Run a statement first'(018) ).
+      return.
+    endif.
+
+    " the rows shown: after the filter of any column
+    assign state->results_pane-output_data->* to <data>.
+
+    z2ui5_cl_sql_export=>download_xlsx( client = i_ui5_client
+                                        val    = <data> ).
+
+  endmethod.
+  method ui_interaction~id.
+
+    r_val = `RESULTS_EXPORT`.
 
   endmethod.
 
@@ -964,7 +985,7 @@ class on_wide_filtering implementation.
 
       <filtered_data> = <db_data>.
 
-      z2ui5_cl_sql_context=>itab_filter_by_val( exporting val = state->results_pane-wide_filter_string
+      z2ui5_cl_uik_util_context=>itab_filter_by_val( exporting val = state->results_pane-wide_filter_string
                                          changing tab = <filtered_data> ).
 
       state->results_pane-output_data = state->results_pane-filtered_db_data.

@@ -109,6 +109,18 @@
      <ENTRY>More than one association in a single expression path is not allowed</ENTRY>
      <LENGTH>132</LENGTH>
     </item>
+    <item>
+     <ID>I</ID>
+     <KEY>017</KEY>
+     <ENTRY>Export to Excel</ENTRY>
+     <LENGTH>30</LENGTH>
+    </item>
+    <item>
+     <ID>I</ID>
+     <KEY>018</KEY>
+     <ENTRY>Run a statement first</ENTRY>
+     <LENGTH>42</LENGTH>
+    </item>
    </TPOOL>
   </asx:values>
  </asx:abap>
