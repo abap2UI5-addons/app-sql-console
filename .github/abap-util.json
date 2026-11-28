@@ -1,6 +1,6 @@
 {
   "master": "abap-util/abap-util",
-  "commit": "274a05a92b7171463e6228dabacf4cc445862305",
+  "commit": "b8202278caea96530dcaa9e63097b3452bcbb1d9",
   "rename": [
     [
       "z2ui5_cl_sql_context",
@@ -17,6 +17,10 @@
     [
       "z2ui5_t_33",
       "zabaputil_t_91"
+    ],
+    [
+      "z2ui5_cl_sql_xlsx",
+      "zabaputil_cl_util_xlsx"
     ]
   ],
   "copies": [
@@ -28,11 +32,16 @@
         "rtti_check_class_exists": "reads the cache with READ TABLE ... REFERENCE INTO where the master ASSIGNs a table expression - the same lookup in the form this copy took",
         "rtti_get_t_attri_by_any": "same - READ TABLE ... REFERENCE INTO where the master ASSIGNs a table expression",
         "xml_srtti_stringify": "calls this addon's own S-RTTI copy (z2ui5_cl_sql_srt_type, vendored from abap-util/mirror-srtti like the master's zabaputil_cl_srt_typedescr) - a rename, not drift",
-        "xml_srtti_parse_pair": "refuses a document that names a class other than the S-RTTI ones (xml_srtti_check_classes) before deserializing it, and a document without a type description - the history documents come back from the database; to be synced back"
+        "xml_srtti_parse_pair": "refuses a document that names a class other than the S-RTTI ones (xml_srtti_check_classes) before deserializing it, and a document without a type description - the history documents come back from the database; to be synced back",
+        "rtti_get_t_fixvalues": "its local table type takes EMPTY KEY, not DEFAULT KEY - this addon's lint forbids a default key (avoid_use); the same rows"
       },
       "own": {
         "xml_srtti_check_classes": "the class allow-list behind xml_srtti_parse_pair; not in the master yet - to be synced back"
       }
+    },
+    {
+      "copy": "src/abap/z2ui5_cl_sql_xlsx.clas.abap",
+      "master": "src/zabaputil_cl_util_xlsx.clas.abap"
     },
     {
       "copy": "src/abap/z2ui5_cl_sql_db.clas.abap",

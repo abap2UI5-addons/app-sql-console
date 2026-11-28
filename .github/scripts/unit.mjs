@@ -49,7 +49,6 @@ const CONFIG = {
     { name: "abap2UI5-ext", url: "https://github.com/abap2UI5/abap2UI5-ext", ref: "main" },
     { name: "layout-management", url: "https://github.com/abap2UI5-addons/layout-management", ref: "main" },
     { name: "popups", url: "https://github.com/abap2UI5-addons/popups", ref: "main" },
-    { name: "custom-controls", url: "https://github.com/abap2UI5-addons/custom-controls", ref: "main" },
   ],
   // copied into <abap2UI5>/src/<into>/: entries relative to <from>/src
   // src/native is left out: its ADT data-preview classes are on-premise
@@ -58,7 +57,6 @@ const CONFIG = {
     { into: "zz_abap2ui5_ext", from: path.join(WORK, "abap2UI5-ext"), entries: ["."] },
     { into: "zz_layout_management", from: path.join(WORK, "layout-management"), entries: ["."] },
     { into: "zz_popups", from: path.join(WORK, "popups"), entries: ["."] },
-    { into: "zz_custom_controls", from: path.join(WORK, "custom-controls"), entries: ["."] },
     { into: "zz_sql_console", from: ROOT, entries: ["package.devc.xml",  "abap"] },
   ],
 };

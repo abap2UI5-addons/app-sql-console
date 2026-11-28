@@ -27,13 +27,6 @@
       "branch": "702",
       "folder": "/popups-702",
       "files": "/src/**/*.*"
-    },
-    {
-      // the downported custom-controls (its 702 branch)
-      "url": "https://github.com/abap2UI5-addons/custom-controls",
-      "branch": "702",
-      "folder": "/custom-controls",
-      "files": "/src/**/*.*"
     }
   ],
   "syntax": {

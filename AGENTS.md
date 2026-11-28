@@ -29,6 +29,7 @@ management:
 | `z2ui5_cl_sql_context` | `zabaputil_cl_util_context` | renamed, trimmed to the methods this repository uses plus the helpers they need |
 | `z2ui5_cl_sql_db` | `zabaputil_cl_util_db` | renamed, as-is (the key/value store for history and draft) - except `load_by_id`, left out (`trimmed` in `.github/abap-util.json`): it read any user's row by its id, past the own-rows rule below, and nothing called it |
 | `z2ui5_t_33` | `zabaputil_t_91` | renamed, as-is (the table of `z2ui5_cl_sql_db`; 10 characters, so the namespace rename stays within 16) |
+| `z2ui5_cl_sql_xlsx` | `zabaputil_cl_util_xlsx` | renamed, as-is (the .xlsx writer behind the export, `z2ui5_cl_sql_export`; plain ABAP, so the export runs on ABAP Cloud and 7.02 as well) |
 | `z2ui5_cx_sql_error` | `zabaputil_cx_util_error` | renamed, as-is |
 
 * **Nothing from the core's frozen `src/99/01`.** `z2ui5_cl_util*`,
@@ -65,7 +66,6 @@ Installed alongside via abapGit; declared in the abaplint configs:
   not used here, but popups' value help and search help popups need it, so it
   is installed before popups
 * [popups](https://github.com/abap2UI5-addons/popups)
-* [custom-controls](https://github.com/abap2UI5-addons/custom-controls) — `z2ui5_cl_cci_spreadsheet`
 
 ## Security
 
@@ -121,7 +121,7 @@ one job per check:
   `build/702` and lints it with `.github/abaplint/abap_702.jsonc`, which
   leaves `src/native/` out as the `702` branch does (`src/` itself is never
   rewritten)
-* `unit` — the ABAP Unit tests on abap2UI5's transpiled Node runtime, the way abap2UI5 tests itself: `npm run unit` (`.github/scripts/unit.mjs`) copies the packages into a checkout of abap2UI5's `main` (abap2UI5-ext, layout-management, popups and custom-controls beside it; `src/native` stays out - its ADT classes are on-premise only), downports, transpiles and runs the tests of this repository's classes
+* `unit` — the ABAP Unit tests on abap2UI5's transpiled Node runtime, the way abap2UI5 tests itself: `npm run unit` (`.github/scripts/unit.mjs`) copies the packages into a checkout of abap2UI5's `main` (abap2UI5-ext, layout-management and popups beside it; `src/native` stays out - its ADT classes are on-premise only), downports, transpiles and runs the tests of this repository's classes
 * `rename` — namespace-rename check (`.github/abaplint/rename.json`,
   against the 9-character placeholder `zabap2ui5`). It resolves types like
   `abaplint.jsonc` and lints `src/native/` too, but leaves that package out of
@@ -139,7 +139,7 @@ The other workflows:
   lints it. The branch carries `src/abap/` only: the native code uses APIs
   unavailable at 7.02. Never commit to `702` by hand.
 
-The sibling addons (popups, custom-controls, and layout-management for the
+The sibling addons (popups, and layout-management for the
 unit run) are resolved at the commit `.github/deps.json` pins, in CI and in
 `npm run unit`; `bump-deps` moves the pins monthly, and the weekly `ci` run
 checks their `main` tips. A local `npm run check` clones their `main`. The

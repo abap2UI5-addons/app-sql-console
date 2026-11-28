@@ -4,10 +4,6 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
 
     INTERFACES z2ui5_if_app.
 
-    " the spreadsheet exporter's column list, written as JSON and bound with
-    " json = abap_true: the exporter reads lower-case keys, which an ABAP
-    " component name never serializes to
-    DATA mv_column_config TYPE string.
     " the preview table the nested view binds (through a field symbol)
     DATA mr_preview_tab TYPE REF TO data.
 
@@ -83,6 +79,8 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
         cs_out TYPE ty_history_out.
     METHODS z2ui5_on_init_set_app.
     METHODS preview_on_filter.
+    "! the rows of the preview as an .xlsx download
+    METHODS preview_on_export.
 
     METHODS result_display
       IMPORTING
@@ -377,6 +375,22 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD preview_on_export.
+
+    FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
+
+    IF ms_draft-s_preview-tab IS NOT BOUND.
+      client->message_toast_display( `Run a query first` ).
+      RETURN.
+    ENDIF.
+    ASSIGN ms_draft-s_preview-tab->* TO <tab>.
+
+    z2ui5_cl_sql_export=>download_xlsx( client = client
+                                        val    = <tab> ).
+
+  ENDMETHOD.
+
+
   METHOD preview_view.
 
     DATA(lo_view_nested) = z2ui5_cl_ui5_view_builder=>factory(
@@ -384,8 +398,6 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
                                )->a( n = `xmlns` v = `sap.m`
                                )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
                                )->a( n = `xmlns:table` v = `sap.ui.table`
-                               " abap2ui5lint-disable-next-line unused-namespace-declaration -- z2ui5_cl_cci_spreadsheet=>render( ) writes the prefix
-                               )->a( n = `xmlns:z2ui5_cci` v = `z2ui5_cci.cc`
                                )->a( n = `displayBlock` v = `true`
                                )->a( n = `height` v = `100%` ).
 
@@ -405,43 +417,31 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
                       )->a( n = `visibleRowCountMode` v = `Interactive`
                       )->a( n = `visibleRowCount` v = `7`
                       )->a( n = `selectionMode` v = `None` ).
-      DATA(toolbar) = tab->ele( n = `extension` ns = `table`
-                          )->ele( `OverflowToolbar`
-                          )->a( n = `width` v = `100%`
-                          )->tag( `Title`
-                          )->a( n = `text` v = client->_bind( ms_draft-s_preview-title )
-                          )->tag( `ToolbarSpacer`
-                          )->tag( `Input`
-                          )->a( n = `width` v = `30%`
-                          )->a( n = `value` v = client->_bind( ms_draft-s_preview-search_field )
-                          )->a( n = `description` v = `All Column Search`
-                          )->a( n = `submit` v = client->_event( `PREVIEW_SEARCH` )
-                          )->tag( `Button`
-                          )->a( n = `text` v = `Filter`
-                          )->a( n = `press` v = client->_event( `PREVIEW_FILTER` )
-                          )->a( n = `icon` v = `sap-icon://filter`
-                          )->tag( `Button`
-                          )->a( n = `tooltip` v = `Clear Filter`
-                          )->a( n = `press` v = client->_event( `PREVIEW_CLEAR_FILTER` )
-                          )->a( n = `icon` v = `sap-icon://clear-filter`
-                          )->tag( `ToolbarSpacer` ).
-
-      " a preview restored from the history has no column list of its own -
-      " json = abap_true needs valid JSON, so an empty list it is
-      IF mv_column_config IS INITIAL.
-        mv_column_config = `[]`.
-      ENDIF.
-
-      " the control's XML element belongs to custom-controls, which delivers
-      " the matching JavaScript as a BSP - building the tag here by hand is
-      " what let the two drift apart
-      z2ui5_cl_cci_spreadsheet=>render(
-          view    = toolbar
-          tableid = `previewTab`
-          icon    = `sap-icon://excel-attachment`
-          type    = `Emphasized`
-          columns = client->_bind( val  = mv_column_config
-                                   json = abap_true ) ).
+      tab->ele( n = `extension` ns = `table`
+          )->ele( `OverflowToolbar`
+          )->a( n = `width` v = `100%`
+          )->tag( `Title`
+          )->a( n = `text` v = client->_bind( ms_draft-s_preview-title )
+          )->tag( `ToolbarSpacer`
+          )->tag( `Input`
+          )->a( n = `width` v = `30%`
+          )->a( n = `value` v = client->_bind( ms_draft-s_preview-search_field )
+          )->a( n = `description` v = `All Column Search`
+          )->a( n = `submit` v = client->_event( `PREVIEW_SEARCH` )
+          )->tag( `Button`
+          )->a( n = `text` v = `Filter`
+          )->a( n = `press` v = client->_event( `PREVIEW_FILTER` )
+          )->a( n = `icon` v = `sap-icon://filter`
+          )->tag( `Button`
+          )->a( n = `tooltip` v = `Clear Filter`
+          )->a( n = `press` v = client->_event( `PREVIEW_CLEAR_FILTER` )
+          )->a( n = `icon` v = `sap-icon://clear-filter`
+          )->tag( `ToolbarSpacer`
+          )->tag( `Button`
+          )->a( n = `tooltip` v = `Export to Excel`
+          )->a( n = `press` v = client->_event( `PREVIEW_EXPORT` )
+          )->a( n = `icon` v = `sap-icon://excel-attachment`
+          )->a( n = `type` v = `Emphasized` ).
 
       DATA(lt_fields) = z2ui5_cl_sql_context=>rtti_get_t_attri_by_any( <tab> ).
 
@@ -489,17 +489,13 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
     lt_comp = lo_descr_line->get_components( ).
 
-    DATA(lt_column_json) = VALUE string_table( ).
     LOOP AT lt_comp INTO ls_comp.
 
       ls_comp-name = ft_fieldlist[ sy-tabix ]-ref_field.
 
       MODIFY lt_comp FROM ls_comp USING KEY loop_key.
 
-      APPEND |\{"label":"{ ls_comp-name }","property":"{ ls_comp-name }","type":"String"\}| TO lt_column_json.
-
     ENDLOOP.
-    mv_column_config = |[{ concat_lines_of( table = lt_column_json sep = `,` ) }]|.
 
     DATA(lo_new_type) = cl_abap_structdescr=>create( lt_comp ).
     DATA(lo_new_tab) = cl_abap_tabledescr=>create(
@@ -654,6 +650,9 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
       WHEN `PREVIEW_SEARCH`.
         preview_on_filter( ).
+
+      WHEN `PREVIEW_EXPORT`.
+        preview_on_export( ).
 
       WHEN `RUN`.
         sql_on_run( ).

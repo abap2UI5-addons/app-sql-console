@@ -212,6 +212,16 @@ class on_wide_filtering definition
     aliases: event_name for event~event_name.
 
 endclass.
+class on_export definition
+                create public ##CLASS_FINAL.
+
+  public section.
+
+    interfaces: event.
+
+    aliases: event_name for event~event_name.
+
+endclass.
 class user_approval definition
                     create public ##CLASS_FINAL.
 
@@ -650,17 +660,11 @@ class data_result_view implementation.
 
             te_overflow_toolbar->tag( `ToolbarSpacer` ).
 
-            " the control's XML element belongs to custom-controls, which
-            " delivers the matching JavaScript; it turns the upper-case ABAP
-            " field names into the names the exporter reads, and omit_initial
-            " keeps the settings left initial out of the workbook description
-            z2ui5_cl_cci_spreadsheet=>render(
-                view    = te_overflow_toolbar
-                tableid = `previewTab`
-                icon    = `sap-icon://excel-attachment`
-                type    = `Emphasized` ##NO_TEXT
-                columns = me->a_ui5_client->_bind( val          = i_state->results_pane-column_config
-                                                   omit_initial = abap_true ) ).
+            te_overflow_toolbar->tag( `Button`
+                )->a( n = `tooltip` v = |{ 'Export to Excel'(017) }|
+                )->a( n = `press` v = me->a_ui5_client->_event( on_export=>event_name( ) )
+                )->a( n = `icon` v = `sap-icon://excel-attachment`
+                )->a( n = `type` v = `Emphasized` ) ##NO_TEXT.
 
         data(columns) = table->ele( n = `columns` ns = `table` ).
 
@@ -757,10 +761,6 @@ class on_run implementation.
 
     state->results_pane = value #( base state->results_pane
                                    output_data = state->results_pane-db_data
-                                   column_config = value #( for <e> in result-line_type->components
-                                                            ( label = <e>-name
-                                                              property = <e>-name
-                                                              type = `String` ) ) ##NO_TEXT
                                    filters = z2ui5_cl_sql_context=>filter_get_multi_by_data( <table> )
                                    title = |{ 'Number of Rows:'(010) } { z2ui5_cl_sql_context=>c_trim( lines( <table> ) ) }| ).
 
@@ -848,17 +848,11 @@ class on_load_history_item implementation.
         return.
     endtry.
 
-    data(line_type) = cast cl_abap_structdescr( cast cl_abap_tabledescr( cl_abap_typedescr=>describe_by_data_ref( previous_result-data ) )->get_table_line_type( ) ).
-
     assign previous_result-data->* to <table>.
 
     state->results_pane = value #( base state->results_pane
                                    db_data = previous_result-data
                                    output_data = previous_result-data
-                                   column_config = value #( for <e> in line_type->components
-                                                            ( label = <e>-name
-                                                              property = <e>-name
-                                                              type = `String` ) ) ##NO_TEXT
                                    filters = z2ui5_cl_sql_context=>filter_get_multi_by_data( <table> )
                                    title = |{ 'Number of Rows:'(010) } { z2ui5_cl_sql_context=>c_trim( lines( <table> ) ) }| ).
 
@@ -941,6 +935,33 @@ class error_acknowledged_interaction implementation.
   method ui_interaction~id.
 
     r_val = `\CLASS=Z2UI5_CL_POPUP_ERROR`.
+
+  endmethod.
+
+endclass.
+class on_export implementation.
+
+  method event~handle.
+
+    field-symbols <data> type any table.
+
+    data(state) = z2ui5_cl_sql_native_console_st=>instance( ).
+
+    if state->results_pane-output_data is not bound.
+      i_ui5_client->message_toast_display( 'Run a statement first'(018) ).
+      return.
+    endif.
+
+    " the rows shown: after the filter of any column
+    assign state->results_pane-output_data->* to <data>.
+
+    z2ui5_cl_sql_export=>download_xlsx( client = i_ui5_client
+                                        val    = <data> ).
+
+  endmethod.
+  method ui_interaction~id.
+
+    r_val = `RESULTS_EXPORT`.
 
   endmethod.
 

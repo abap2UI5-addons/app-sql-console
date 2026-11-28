@@ -94,9 +94,8 @@ class z2ui5_cl_sql_native_console implementation.
       importing
         dbuser = standard_connection_schema.
 
-    " the exporter's JavaScript used to be injected into an html:script tag
-    " here; custom-controls now ships it as a BSP, so the view is empty and a
-    " client timer kicks the app off once it has rendered
+    " an empty view first, and a client timer kicks the app off once it has
+    " rendered
     me->a_ui5_client->view_display( z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns` v = `sap.m`
@@ -171,7 +170,9 @@ class z2ui5_cl_sql_native_console implementation.
                      ( id = on_delete_history_items=>event_name( )
                        ref = new on_delete_history_items( ) )
                      ( id = on_wide_filtering=>event_name( )
-                       ref = new on_wide_filtering( ) ) ).
+                       ref = new on_wide_filtering( ) )
+                     ( id = on_export=>event_name( )
+                       ref = new on_export( ) ) ).
 
   endmethod.
   method popup_dialogs.

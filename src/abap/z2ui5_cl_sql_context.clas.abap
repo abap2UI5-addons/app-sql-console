@@ -4,49 +4,52 @@ CLASS z2ui5_cl_sql_context DEFINITION
 
   PUBLIC SECTION.
 
+    " abap-toolkit - Utility Functions for ABAP Cloud & Standard ABAP
+    " version: `0.0.1`.
+    " origin: https://github.com/oblomov-dev/abap-toolkit
+    " author: https://github.com/oblomov-dev
+    " license: MIT.
+
+
     " Environment-abstracted character/format constants. Callers must read
     " these from z2ui5_cl_util instead of referencing cl_abap_char_utilities /
     " cl_abap_format directly, so the dependency on those SAP standard classes
     " lives in exactly one place (this class' class_constructor) and can be
     " ported once for non-ABAP runtimes (e.g. transpiled JS).
     CLASS-DATA cv_char_util_newline        TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_char_util_cr_lf          TYPE c LENGTH 2 READ-ONLY.
-
     CLASS-DATA cv_char_util_horizontal_tab TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_char_util_charsize       TYPE i          READ-ONLY.
-
     CLASS-DATA cv_format_e_xml_attr             TYPE i          READ-ONLY.
 
     " RTTI type-kind / kind / visibility constants, so callers can branch on
     " stored type_kind/kind fields without referencing cl_abap_typedescr /
     " cl_abap_objectdescr directly.
     CLASS-DATA cv_typedescr_typekind_table   TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_typekind_dref    TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_typekind_oref    TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_typekind_struct1 TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_typekind_struct2 TYPE c LENGTH 1 READ-ONLY.
 
     " the three elementary kinds whose JSON form is not their ABAP form
     " (ISO date/time strings, ISO timestamps) - what a caller converting a
     " scalar between the two representations has to branch on
     CLASS-DATA cv_typedescr_typekind_date    TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_typekind_time    TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_typekind_packed  TYPE c LENGTH 1 READ-ONLY.
 
+    " the elementary kinds a caller has to tell apart to write a value into
+    " a file and to read it back (the XLSX reader and writer): text, a
+    " NUMC with its leading zeros, bytes
+    CLASS-DATA cv_typedescr_typekind_char    TYPE c LENGTH 1 READ-ONLY.
+    CLASS-DATA cv_typedescr_typekind_num     TYPE c LENGTH 1 READ-ONLY.
+    CLASS-DATA cv_typedescr_typekind_string  TYPE c LENGTH 1 READ-ONLY.
+    CLASS-DATA cv_typedescr_typekind_hex     TYPE c LENGTH 1 READ-ONLY.
+    CLASS-DATA cv_typedescr_typekind_xstring TYPE c LENGTH 1 READ-ONLY.
+
     CLASS-DATA cv_typedescr_kind_struct      TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_kind_elem        TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_typedescr_kind_ref         TYPE c LENGTH 1 READ-ONLY.
-
     CLASS-DATA cv_objectdescr_public         TYPE c LENGTH 1 READ-ONLY.
 
     CLASS-METHODS class_constructor.
@@ -57,6 +60,36 @@ CLASS z2ui5_cl_sql_context DEFINITION
         v TYPE string,
       END OF ty_s_name_value.
     TYPES ty_t_name_value TYPE STANDARD TABLE OF ty_s_name_value WITH EMPTY KEY.
+
+    TYPES:
+      BEGIN OF ty_s_token,
+        key      TYPE string,
+        text     TYPE string,
+        visible  TYPE abap_bool,
+        selkz    TYPE abap_bool,
+        editable TYPE abap_bool,
+      END OF ty_s_token.
+    TYPES ty_t_token TYPE STANDARD TABLE OF ty_s_token WITH EMPTY KEY.
+
+    TYPES:
+      BEGIN OF ty_s_range,
+        sign   TYPE c LENGTH 1,
+        option TYPE c LENGTH 2,
+        low    TYPE string,
+        high   TYPE string,
+      END OF ty_s_range.
+    TYPES ty_t_range TYPE STANDARD TABLE OF ty_s_range WITH EMPTY KEY.
+
+    TYPES:
+      BEGIN OF ty_s_filter_multi,
+        name            TYPE string,
+        t_range         TYPE ty_t_range,
+        t_token         TYPE ty_t_token,
+        t_token_added   TYPE ty_t_token,
+        t_token_removed TYPE ty_t_token,
+      END OF ty_s_filter_multi.
+    TYPES ty_t_filter_multi TYPE STANDARD TABLE OF ty_s_filter_multi WITH EMPTY KEY.
+
 
     TYPES:
       BEGIN OF ty_s_msg,
@@ -73,47 +106,16 @@ CLASS z2ui5_cl_sql_context DEFINITION
       END OF ty_s_msg,
       ty_t_msg TYPE STANDARD TABLE OF ty_s_msg WITH EMPTY KEY.
 
-    " the system fields sy_get hands out, in the types SYST gives them
-    TYPES:
-      BEGIN OF ty_s_sy,
-        datum TYPE d,
-        uzeit TYPE t,
-        uname TYPE c LENGTH 12,
-        sysid TYPE c LENGTH 8,
-        saprl TYPE c LENGTH 4,
-      END OF ty_s_sy.
 
-    TYPES:
-      BEGIN OF ty_s_token,
-        key      TYPE string,
-        text     TYPE string,
-        visible  TYPE abap_bool,
-        selkz    TYPE abap_bool,
-        editable TYPE abap_bool,
-      END OF ty_s_token.
 
-    TYPES ty_t_token TYPE STANDARD TABLE OF ty_s_token WITH EMPTY KEY.
+    CLASS-METHODS msg_get_t
+      IMPORTING
+        !val          TYPE any
+        !val2         TYPE any OPTIONAL
+      RETURNING
+        VALUE(result) TYPE ty_t_msg.
 
-    TYPES:
-      BEGIN OF ty_s_range,
-        sign   TYPE c LENGTH 1,
-        option TYPE c LENGTH 2,
-        low    TYPE string,
-        high   TYPE string,
-      END OF ty_s_range.
 
-    TYPES ty_t_range TYPE STANDARD TABLE OF ty_s_range WITH EMPTY KEY.
-
-    TYPES:
-      BEGIN OF ty_s_filter_multi,
-        name            TYPE string,
-        t_range         TYPE ty_t_range,
-        t_token         TYPE ty_t_token,
-        t_token_added   TYPE ty_t_token,
-        t_token_removed TYPE ty_t_token,
-      END OF ty_s_filter_multi.
-
-    TYPES ty_t_filter_multi TYPE STANDARD TABLE OF ty_s_filter_multi WITH EMPTY KEY.
 
     " depth guards the mutual recursion between these two (an include whose
     " expansion reaches itself would otherwise be an unbounded stack).
@@ -132,11 +134,32 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE abap_component_tab.
 
+    TYPES:
+      BEGIN OF ty_s_fix_val,
+        low   TYPE string,
+        high  TYPE string,
+        descr TYPE string,
+      END OF ty_s_fix_val.
+    TYPES ty_t_fix_val TYPE STANDARD TABLE OF ty_s_fix_val WITH EMPTY KEY.
+
+    CLASS-METHODS rtti_get_t_ddic_fixed_values
+      IMPORTING
+        rollname      TYPE clike
+        langu         TYPE clike DEFAULT sy-langu
+      RETURNING
+        VALUE(result) TYPE ty_t_fix_val ##NEEDED.
+
     CLASS-METHODS filter_get_multi_by_data
       IMPORTING
         val           TYPE data
       RETURNING
         VALUE(result) TYPE ty_t_filter_multi.
+
+    CLASS-METHODS rtti_get_classname_by_ref
+      IMPORTING
+        val           TYPE REF TO object
+      RETURNING
+        VALUE(result) TYPE string.
 
     CLASS-METHODS xml_parse
       IMPORTING
@@ -151,6 +174,12 @@ CLASS z2ui5_cl_sql_context DEFINITION
         VALUE(result) TYPE string
       RAISING
         cx_xslt_serialization_error.
+
+    CLASS-METHODS c_trim_upper
+      IMPORTING
+        val           TYPE clike
+      RETURNING
+        VALUE(result) TYPE string.
 
     CLASS-METHODS xml_srtti_stringify
       IMPORTING
@@ -168,11 +197,24 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE timestampl.
 
+    "! The current time stamp in whole seconds, as GET TIME STAMP fills a
+    "! TIMESTAMP: truncated. time_get_timestampl assigned to a TIMESTAMP
+    "! field rounds instead, and can land a second in the future.
+    CLASS-METHODS time_get_timestamp
+      RETURNING
+        VALUE(result) TYPE timestamp.
+
     CLASS-METHODS c_trim
       IMPORTING
         val           TYPE any
       RETURNING
         VALUE(result) TYPE string.
+
+    CLASS-METHODS rtti_get_t_attri_by_oref
+      IMPORTING
+        val           TYPE any
+      RETURNING
+        VALUE(result) TYPE abap_attrdescr_tab.
 
     CLASS-METHODS rtti_get_t_attri_by_any
       IMPORTING
@@ -180,11 +222,39 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE cl_abap_structdescr=>component_table.
 
+    CLASS-METHODS rtti_get_type_name
+      IMPORTING
+        val           TYPE any
+      RETURNING
+        VALUE(result) TYPE string.
+
     CLASS-METHODS rtti_check_class_exists
       IMPORTING
         val           TYPE clike
       RETURNING
         VALUE(result) TYPE abap_bool.
+
+    "! A standard table whose line is built from components - the
+    "! structdescr, the tabledescr and the CREATE DATA in one call.
+    "! cx_sy_struct_creation and cx_sy_table_creation reach the caller.
+    "! @parameter val    | the components, e.g. from rtti_get_t_attri_by_table_name
+    "! @parameter result | a reference to the new, empty table
+    CLASS-METHODS rtti_create_tab_by_comps
+      IMPORTING
+        val           TYPE abap_component_tab
+      RETURNING
+        VALUE(result) TYPE REF TO data.
+
+    "! A standard table whose line has one string component per name - the
+    "! table for a file whose columns are only known when it is read (CSV,
+    "! XLSX). The names have to be valid and unique component names.
+    "! @parameter val    | the component names, in the order of the columns
+    "! @parameter result | a reference to the new, empty table
+    CLASS-METHODS rtti_create_tab_by_names
+      IMPORTING
+        val           TYPE string_table
+      RETURNING
+        VALUE(result) TYPE REF TO data.
 
     CLASS-METHODS rtti_get_type_kind
       IMPORTING
@@ -195,6 +265,12 @@ CLASS z2ui5_cl_sql_context DEFINITION
     CLASS-METHODS rtti_check_ref_data
       IMPORTING
         val           TYPE any
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+    CLASS-METHODS boolean_check_by_name
+      IMPORTING
+        val           TYPE string
       RETURNING
         VALUE(result) TYPE abap_bool.
 
@@ -212,13 +288,143 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE REF TO data.
 
+
+    "! Run a conversion exit: CONVERSION_EXIT_&lt;convexit&gt;_INPUT, or _OUTPUT.
+    "!
+    "!   conv_exit( EXPORTING convexit = `MATN1` CHANGING value = lv_matnr ).
+    "!   conv_exit( EXPORTING convexit = `ALPHA` from = i_vbeln CHANGING value = lv_docno ).
+    "!
+    "! A value the exit refuses - a unit that does not exist, a material
+    "! number too long - raises z2ui5_cx_sql_error with the exit's own
+    "! message; VALUE is then left as it was. A caller that can live with
+    "! the unconverted value catches it and carries on.
+    "!
+    "! @parameter convexit | the exit's name: ALPHA, MATN1, CUNIT, HUID, ...
+    "! @parameter output   | abap_true: the _OUTPUT direction
+    "! @parameter from     | the value to convert, when it is not VALUE itself. The
+    "!                       target's type decides the result - ALPHA pads to its length
+    "! @parameter value    | converted in place, or the target of FROM
+    "! @raising z2ui5_cx_sql_error | the exit refused the value, or does not exist
+    CLASS-METHODS conv_exit
+      IMPORTING
+        convexit TYPE clike
+        output   TYPE abap_bool DEFAULT abap_false
+        from     TYPE any       OPTIONAL
+      CHANGING
+        value    TYPE data
+      RAISING
+        z2ui5_cx_sql_error.
+
     CLASS-METHODS rtti_check_clike
       IMPORTING
         val           TYPE any
       RETURNING
         VALUE(result) TYPE abap_bool.
 
+    CLASS-METHODS c_ends_with
+      IMPORTING
+        val           TYPE clike
+        suffix        TYPE clike
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+    "! whether a type kind is a number: i, int1, int2, int8, p, f,
+    "! decfloat16, decfloat34 - the one list the number checks share. int8
+    "! by its value `8`, a constant lower releases do not have. Public for
+    "! a caller that holds the type kind of a component, not its value
+    CLASS-METHODS rtti_check_typekind_number
+      IMPORTING
+        val           TYPE clike
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+    CLASS-METHODS conv_string_to_number
+      IMPORTING
+        val           TYPE clike
+      RETURNING
+        VALUE(result) TYPE decfloat34.
+
+    " ========== Barcodes (GS1) ==========
+
+
+    " ========== Barcodes (own formats) ==========
+
+
+
+    " ========== Parallel Processing ==========
+
+
+    " ========== Long Texts (SAPscript) ==========
+
+
+    " ========== Report Variants ==========
+
+
+    " ========== Attachments (Generic Object Services) ==========
+
+
+
+    " ========== Lock Extensions ==========
+
+    " ========== Number Range ==========
+
+    " ========== Change Documents ==========
+
+    " ========== Background Job ==========
+
+    " ========== Email ==========
+
+
+    TYPES:
+      BEGIN OF ty_s_data_element_text,
+        header TYPE string,
+        short  TYPE string,
+        medium TYPE string,
+        long   TYPE string,
+      END OF ty_s_data_element_text.
+
+
+
+    CLASS-METHODS check_abap_cloud
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+    " the system fields sy_get hands out, in the types SYST gives them
+    TYPES:
+      BEGIN OF ty_s_sy,
+        datum TYPE d,
+        uzeit TYPE t,
+        uname TYPE c LENGTH 12,
+        sysid TYPE c LENGTH 8,
+        saprl TYPE c LENGTH 4,
+      END OF ty_s_sy.
+
+    " THE one place that reads a system field for its VALUE - date, time,
+    " user, system id, release. Every other class asks here
+    " (sy_get( )-uname), for two reasons: ABAP for Cloud Development reports
+    " the old system fields on every statement that names one ("The old
+    " variant of SY-DATUM should not be used ..."), so one reader is one
+    " finding per field instead of one per use; and the day one of them
+    " has to come from another API, it changes here and nowhere else.
+    " Not meant: sy-subrc, sy-tabix and sy-index - those are the result of
+    " the statement before them and have to be read where it stands
+    CLASS-METHODS sy_get
+      RETURNING
+        VALUE(result) TYPE ty_s_sy.
+
     CLASS-METHODS uuid_get_c32
+      RETURNING
+        VALUE(result) TYPE string.
+
+    CLASS-METHODS rtti_get_data_element_texts
+      IMPORTING
+        val           TYPE clike
+      RETURNING
+        VALUE(result) TYPE ty_s_data_element_text.
+
+    CLASS-METHODS conv_encode_x_base64
+      IMPORTING
+        val           TYPE xstring
       RETURNING
         VALUE(result) TYPE string.
 
@@ -242,32 +448,6 @@ CLASS z2ui5_cl_sql_context DEFINITION
         val           TYPE any
       RETURNING
         VALUE(result) TYPE abap_bool.
-
-    " abap_true when one component of a row holds the search text - the
-    " per-field half of itab_filter_by_val. A component that is not printable
-    " (a table of children, a reference) holds no text and answers false
-    " FROZEN-ONLY: no caller in src/00 - src/02, kept for src/99
-    CLASS-METHODS itab_filter_check_field
-      IMPORTING
-        field         TYPE any
-        search        TYPE string
-        ignore_case   TYPE abap_bool
-      RETURNING
-        VALUE(result) TYPE abap_bool.
-
-    "! The way back for xml_srtti_stringify_pair: one parse per document
-    CLASS-METHODS xml_srtti_parse_pair
-      IMPORTING
-        iv_type       TYPE clike
-        iv_data       TYPE clike
-      RETURNING
-        VALUE(result) TYPE REF TO data.
-
-    CLASS-METHODS rtti_get_classname_by_ref
-      IMPORTING
-        val           TYPE REF TO object
-      RETURNING
-        VALUE(result) TYPE string.
 
     " The source-code position an exception was raised at, as
     " `<program> / <include> / line <n>`; empty when the runtime supplies
@@ -294,31 +474,12 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE ty_t_name_value.
 
-    CLASS-METHODS rtti_get_t_attri_by_oref
+    CLASS-METHODS rtti_get_t_fixvalues
       IMPORTING
-        val           TYPE any
+        elemdescr     TYPE REF TO cl_abap_elemdescr
+        langu         TYPE clike
       RETURNING
-        VALUE(result) TYPE abap_attrdescr_tab.
-
-    " THE one place that reads a system field for its VALUE - date, time,
-    " user, system id, release. Every other class asks here
-    " (sy_get( )-uname), for two reasons: ABAP for Cloud Development reports
-    " the old system fields on every statement that names one ("The old
-    " variant of SY-DATUM should not be used ..."), so one reader is one
-    " finding per field instead of one per use; and the day one of them
-    " has to come from another API, it changes here and nowhere else.
-    " Not meant: sy-subrc, sy-tabix and sy-index - those are the result of
-    " the statement before them and have to be read where it stands
-    CLASS-METHODS sy_get
-      RETURNING
-        VALUE(result) TYPE ty_s_sy.
-
-    CLASS-METHODS msg_get_t
-      IMPORTING
-        !val          TYPE any
-        !val2         TYPE any OPTIONAL
-      RETURNING
-        VALUE(result) TYPE ty_t_msg.
+        VALUE(result) TYPE ty_t_fix_val.
 
     CLASS-METHODS msg_map
       IMPORTING
@@ -327,6 +488,162 @@ CLASS z2ui5_cl_sql_context DEFINITION
         msg           TYPE ty_s_msg
       RETURNING
         VALUE(result) TYPE ty_s_msg.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    " ========== Business Application Log (BAL) ==========
+
+
+    " ========== Transport Requests ==========
+
+
+
+    " ========== Enqueue/Dequeue Locks ==========
+
+
+
+    " ========== System Services ==========
+
+
+
+    " ========== XLSX / ZIP ==========
+
+    TYPES:
+      BEGIN OF ty_s_zip_file,
+        name    TYPE string,
+        content TYPE xstring,
+      END OF ty_s_zip_file.
+    TYPES ty_t_zip_file TYPE STANDARD TABLE OF ty_s_zip_file WITH EMPTY KEY.
+
+    CLASS-METHODS zip_pack
+      IMPORTING
+        !files        TYPE ty_t_zip_file
+      RETURNING
+        VALUE(result) TYPE xstring.
+
+    CLASS-METHODS zip_unpack
+      IMPORTING
+        !val          TYPE xstring
+      RETURNING
+        VALUE(result) TYPE ty_t_zip_file.
+
+    "! A ZIP archive opened, its files unpacked one at a time with
+    "! zip_get( ) - for an archive of which a few files are read. Raises,
+    "! like zip_unpack( ), for data that is no ZIP archive.
+    CLASS-METHODS zip_load
+      IMPORTING
+        !val          TYPE xstring
+      RETURNING
+        VALUE(result) TYPE REF TO object.
+
+    "! the names of the files of an archive opened with zip_load( )
+    CLASS-METHODS zip_names
+      IMPORTING
+        !zip          TYPE REF TO object
+      RETURNING
+        VALUE(result) TYPE string_table.
+
+    "! one file of an archive opened with zip_load( ), unpacked - raises
+    "! for a name the archive does not have, or a file that cannot be unpacked
+    CLASS-METHODS zip_get
+      IMPORTING
+        !zip          TYPE REF TO object
+        !name         TYPE clike
+      RETURNING
+        VALUE(result) TYPE xstring.
+
+    " ========== XML pull reader ==========
+
+    TYPES:
+      BEGIN OF ty_s_xml_attribute,
+        name  TYPE string,
+        value TYPE string,
+      END OF ty_s_xml_attribute.
+    TYPES ty_t_xml_attribute TYPE STANDARD TABLE OF ty_s_xml_attribute WITH EMPTY KEY.
+
+    CONSTANTS:
+      "! the kinds of node xml_reader_next( ) hands out - `end` (initial) when
+      "! the document is read to its end
+      BEGIN OF cs_xml_node,
+        open  TYPE string VALUE `O` ##NO_TEXT,
+        close TYPE string VALUE `C` ##NO_TEXT,
+        value TYPE string VALUE `V` ##NO_TEXT,
+        end   TYPE string VALUE `` ##NO_TEXT,
+      END OF cs_xml_node.
+
+    "! A reader over an XML document, node by node and without building a
+    "! tree - what a large document (the sheet of a workbook) needs. The
+    "! handle goes to xml_reader_next( ); it is the sXML reader, which is
+    "! there on every release down to 7.02 and released on ABAP Cloud, and
+    "! this class is the only one that names it. A text of blanks only
+    "! arrives where it is all an element holds; the indentation between
+    "! two elements is not reported
+    CLASS-METHODS xml_reader_create
+      IMPORTING
+        val           TYPE xstring
+      RETURNING
+        VALUE(result) TYPE REF TO object.
+
+    "! The next node of the document: an element opening (name, and its
+    "! attributes when t_attribute is asked for), its text (value) or its
+    "! end (name). Names come without their namespace prefix. kind is
+    "! initial (cs_xml_node-end) behind the last node
+    CLASS-METHODS xml_reader_next
+      IMPORTING
+        reader      TYPE REF TO object
+      EXPORTING
+        kind        TYPE string
+        name        TYPE string
+        value       TYPE string
+        t_attribute TYPE ty_t_xml_attribute.
+
+    TYPES ty_t_codepoint TYPE STANDARD TABLE OF i WITH EMPTY KEY.
+
+    "! The Unicode code points of a text, one row per character. A
+    "! character outside the Basic Multilingual Plane, which a string
+    "! holds as two UTF-16 code units, is one row
+    CLASS-METHODS c_get_codepoints
+      IMPORTING
+        val           TYPE clike
+      RETURNING
+        VALUE(result) TYPE ty_t_codepoint.
+
+
+
+    "! Escape a text for an XML attribute value: `&`, `<`, `>`, `"` as
+    "! entities, LF, CR and TAB as character references (attribute-value
+    "! normalization would turn them into blanks), and the control
+    "! characters XML 1.0 forbids outright dropped. Degrades when the
+    "! codepage API is missing - see the method.
+    CLASS-METHODS c_escape_xml
+      IMPORTING
+        val           TYPE clike
+      RETURNING
+        VALUE(result) TYPE string.
+
+    "! tz: an SAP time zone key (TTZZ, at most six characters: `UTC`,
+    "! `CET`, `EST`) - not an IANA name like Europe/Berlin. A zone that is
+    "! no key, or a conversion that fails, raises z2ui5_cx_sql_error;
+    "! it returned an empty or wrong date and time.
+    CLASS-METHODS time_stampl_to_tz
+      IMPORTING
+        val  TYPE timestampl
+        tz   TYPE clike DEFAULT `UTC`
+      EXPORTING
+        date TYPE d
+        time TYPE t.
+
 
     "! A digest of a text for EQUALITY comparisons only - a fixed 64
     "! characters standing in for a text nobody has to read back (the
@@ -343,7 +660,47 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE string.
 
+    " abap_true when one component of a row holds the search text - the
+    " per-field half of itab_filter_by_val. A component that is not printable
+    " (a table of children, a reference) holds no text and answers false
+    " FROZEN-ONLY: no caller in src/00 - src/02, kept for src/99
+    CLASS-METHODS itab_filter_check_field
+      IMPORTING
+        field         TYPE any
+        search        TYPE string
+        ignore_case   TYPE abap_bool
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+    "! The way back for xml_srtti_stringify_pair: one parse per document
+    CLASS-METHODS xml_srtti_parse_pair
+      IMPORTING
+        iv_type       TYPE clike
+        iv_data       TYPE clike
+      RETURNING
+        VALUE(result) TYPE REF TO data.
+
+    "! The decimals of a currency: TCURX on premise, I_Currency on ABAP
+    "! Cloud - 2 for one the system does not list (SAP's rule: a currency
+    "! without an entry has two), and for one that cannot be read.
+    CLASS-METHODS currency_get_decimals
+      IMPORTING
+        currency      TYPE clike
+      RETURNING
+        VALUE(result) TYPE i.
+
+    "! The decimals a unit of measure is shown with: T006-DECAN on premise,
+    "! I_UnitOfMeasure on ABAP Cloud - -1 for a unit the system does not
+    "! list, or that cannot be read.
+    CLASS-METHODS unit_get_decimals
+      IMPORTING
+        unit          TYPE clike
+      RETURNING
+        VALUE(result) TYPE i.
+
   PROTECTED SECTION.
+
+
     CLASS-METHODS msg_get_internal
       IMPORTING
         val           TYPE any
@@ -380,20 +737,6 @@ CLASS z2ui5_cl_sql_context DEFINITION
       EXPORTING
         messages    TYPE ty_t_msg
         is_row      TYPE abap_bool.
-
-    CLASS-METHODS get_comp_str
-      IMPORTING
-        val           TYPE any
-        comp          TYPE clike
-      RETURNING
-        VALUE(result) TYPE string.
-
-    CLASS-METHODS scan_flag_prefix
-      IMPORTING
-        val           TYPE any
-        prefix        TYPE clike
-      RETURNING
-        VALUE(result) TYPE string_table.
 
     CLASS-METHODS msg_get_rap_element
       IMPORTING
@@ -437,6 +780,20 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE string.
 
+    CLASS-METHODS get_comp_str
+      IMPORTING
+        val           TYPE any
+        comp          TYPE clike
+      RETURNING
+        VALUE(result) TYPE string.
+
+    CLASS-METHODS scan_flag_prefix
+      IMPORTING
+        val           TYPE any
+        prefix        TYPE clike
+      RETURNING
+        VALUE(result) TYPE string_table.
+
     CLASS-METHODS msg_get_rap_meta
       IMPORTING
         val           TYPE any
@@ -449,23 +806,50 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE string.
 
+    " The base value of an IF_ABAP_BEHV=>T_FAIL_CAUSE value, from its name;
+    " -1 for a name this release does not know.
     CLASS-METHODS msg_get_rap_cause_value
       IMPORTING
         name          TYPE clike
       RETURNING
         VALUE(result) TYPE i.
 
+
   PRIVATE SECTION.
 
-    "! Whether a stored S-RTTI document names no class but the S-RTTI ones:
-    "! CALL TRANSFORMATION creates an object of every class the document
-    "! names, and a document read back from the database was written by
-    "! whoever could write that row
-    CLASS-METHODS xml_srtti_check_classes
+
+
+
+
+
+    " hash_string: the dynamic call raised once in this roll area, so the
+    " class is absent here - the text answers from then on without a
+    " raise per call (two per roundtrip)
+    CLASS-DATA gv_hash_absent TYPE abap_bool.
+
+
+    " the character set c_escape_xml guards against, concatenated once per
+    " roll area instead of once per attribute value. Lazily filled on first
+    " use - a public class_constructor is the alternative and a known trap
+    CLASS-DATA gv_xml_escape_specials TYPE string.
+    CLASS-DATA gv_xml_escape_controls TYPE string.
+
+
+    CLASS-METHODS rtti_get_dtel_texts_by_ddic
       IMPORTING
-        val           TYPE clike
-      RETURNING
-        VALUE(result) TYPE abap_bool.
+        name        TYPE string
+      EXPORTING
+        texts       TYPE ty_s_data_element_text
+        do_fallback TYPE abap_bool.
+
+    CLASS-METHODS rtti_get_dtel_texts_by_xco
+      IMPORTING
+        name        TYPE string
+      EXPORTING
+        texts       TYPE ty_s_data_element_text
+        do_fallback TYPE abap_bool.
+
+
 
     TYPES:
       BEGIN OF ty_s_attri_cache,
@@ -490,37 +874,20 @@ CLASS z2ui5_cl_sql_context DEFINITION
 
     CLASS-DATA gt_class_exists TYPE HASHED TABLE OF ty_s_class_exists WITH UNIQUE KEY name.
 
+    CLASS-DATA gv_check_cloud TYPE abap_bool.
+    CLASS-DATA gv_check_cloud_cached TYPE abap_bool.
+
     " Guards uuid_get_c32 against re-entering itself through the exception it
     " raises (z2ui5_cx_sql_error reads a uuid for its full report).
     CLASS-DATA gv_uuid_failed TYPE abap_bool.
 
-
-    " hash_string: the dynamic call raised once in this roll area, so the
-    " class is absent here - the text answers from then on without a
-    " raise per call (two per roundtrip)
-    CLASS-DATA gv_hash_absent TYPE abap_bool.
-
-    " whether a type kind is a number: i, int1, int2, int8, p, f,
-    " decfloat16, decfloat34 - the one list the number checks share. int8
-    " by its value `8`, a constant lower releases do not have
-    CLASS-METHODS rtti_check_typekind_number
+    " the zone trimmed - raises when it is longer than the six characters
+    " of an SAP time zone key: `Europe/Berlin` was cut to `Europe`
+    CLASS-METHODS time_check_zone
       IMPORTING
-        val           TYPE clike
+        tz            TYPE clike
       RETURNING
-        VALUE(result) TYPE abap_bool.
-
-    " codepage: the IANA name CL_ABAP_CONV_CODEPAGE takes; encoding: the
-    " name or SAP code page number CL_ABAP_CONV_IN_CE takes. invalid is set
-    " when a converter ran and rejected the bytes; no converter at all
-    " raises UNSUPPORTED_CODEPAGE_API.
-    CLASS-METHODS conv_get_string_by_xstring_cp
-      IMPORTING
-        val      TYPE xstring
-        codepage TYPE string
-        encoding TYPE string
-      EXPORTING
-        result   TYPE string
-        invalid  TYPE abap_bool.
+        VALUE(result) TYPE string.
 
     CLASS-METHODS check_msg_container
       IMPORTING
@@ -528,20 +895,15 @@ CLASS z2ui5_cl_sql_context DEFINITION
       RETURNING
         VALUE(result) TYPE abap_bool.
 
+    " hash_string with the digest class named by the caller, INITIAL when
+    " that class cannot answer - the test class reaches that branch through
+    " a class that does not exist
     CLASS-METHODS hash_string_by_class
       IMPORTING
         val           TYPE clike
         classname     TYPE clike
       RETURNING
         VALUE(result) TYPE string.
-
-    CLASS-METHODS itab_filter_check_text
-      IMPORTING
-        !text         TYPE string
-        search        TYPE string
-        ignore_case   TYPE abap_bool
-      RETURNING
-        VALUE(result) TYPE abap_bool.
 
     "! the public attributes of an object that carry a message part (TEXT,
     "! TYPE, MSGV1 ...), mapped over is_msg - see msg_map
@@ -558,8 +920,43 @@ CLASS z2ui5_cl_sql_context DEFINITION
         it_tab        TYPE ANY TABLE
       RETURNING
         VALUE(result) TYPE ty_t_msg.
-ENDCLASS.
 
+
+
+    " codepage: the IANA name CL_ABAP_CONV_CODEPAGE takes; encoding: the
+    " name or SAP code page number CL_ABAP_CONV_IN_CE takes. invalid is set
+    " when a converter ran and rejected the bytes; no converter at all
+    " raises UNSUPPORTED_CODEPAGE_API.
+    CLASS-METHODS conv_get_string_by_xstring_cp
+      IMPORTING
+        val      TYPE xstring
+        codepage TYPE string
+        encoding TYPE string
+      EXPORTING
+        result   TYPE string
+        invalid  TYPE abap_bool.
+
+    " the text half of itab_filter_check_field: abap_true when text holds
+    " search - upper case already when ignore_case is set
+    CLASS-METHODS itab_filter_check_text
+      IMPORTING
+        !text         TYPE string
+        search        TYPE string
+        ignore_case   TYPE abap_bool
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+
+    "! Whether a stored S-RTTI document names no class but the S-RTTI ones:
+    "! CALL TRANSFORMATION creates an object of every class the document
+    "! names, and a document read back from the database was written by
+    "! whoever could write that row
+    CLASS-METHODS xml_srtti_check_classes
+      IMPORTING
+        val           TYPE clike
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+ENDCLASS.
 
 CLASS z2ui5_cl_sql_context IMPLEMENTATION.
 
@@ -579,10 +976,32 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
     cv_typedescr_typekind_date       = cl_abap_typedescr=>typekind_date.
     cv_typedescr_typekind_time       = cl_abap_typedescr=>typekind_time.
     cv_typedescr_typekind_packed     = cl_abap_typedescr=>typekind_packed.
+    cv_typedescr_typekind_char       = cl_abap_typedescr=>typekind_char.
+    cv_typedescr_typekind_num        = cl_abap_typedescr=>typekind_num.
+    cv_typedescr_typekind_string     = cl_abap_typedescr=>typekind_string.
+    cv_typedescr_typekind_hex        = cl_abap_typedescr=>typekind_hex.
+    cv_typedescr_typekind_xstring    = cl_abap_typedescr=>typekind_xstring.
     cv_typedescr_kind_struct         = cl_abap_typedescr=>kind_struct.
     cv_typedescr_kind_elem           = cl_abap_typedescr=>kind_elem.
     cv_typedescr_kind_ref            = cl_abap_typedescr=>kind_ref.
     cv_objectdescr_public            = cl_abap_objectdescr=>public.
+
+  ENDMETHOD.
+
+  METHOD boolean_check_by_name.
+
+    CASE val.
+      WHEN `ABAP_BOOL`
+          OR `XSDBOOLEAN`
+          OR `FLAG`
+          OR `XFLAG`
+          OR `XFELD`
+          OR `ABAP_BOOLEAN`
+          OR `WDY_BOOLEAN`
+          OR `BOOLE_D`
+          OR `OS_BOOLEAN`.
+        result = abap_true.
+    ENDCASE.
 
   ENDMETHOD.
 
@@ -626,6 +1045,12 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
         EXIT.
       ENDIF.
     ENDDO.
+
+  ENDMETHOD.
+
+  METHOD c_trim_upper.
+
+    result = to_upper( c_trim( val ) ).
 
   ENDMETHOD.
 
@@ -803,10 +1228,35 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD rtti_get_classname_by_ref.
+
+    " an unbound reference has no class - answer with an empty name instead
+    " of letting the RTTI call fail. Callers ask this while rendering (error
+    " context, response header), where a half-built object graph is normal
+    IF val IS NOT BOUND.
+      RETURN.
+    ENDIF.
+
+    result = substring_after( val = cl_abap_classdescr=>get_class_name( val )
+                              sub = `\CLASS=` ).
+
+  ENDMETHOD.
+
   METHOD rtti_get_type_kind.
 
     result = cl_abap_datadescr=>get_data_type_kind( val ).
 
+  ENDMETHOD.
+
+  METHOD rtti_get_type_name.
+    TRY.
+
+        DATA(lo_descr) = cl_abap_elemdescr=>describe_by_data( val ).
+        DATA(lo_ele) = CAST cl_abap_elemdescr( lo_descr ).
+        result = lo_ele->get_relative_name( ).
+
+      CATCH cx_root ##NO_HANDLER.
+    ENDTRY.
   ENDMETHOD.
 
   METHOD rtti_get_t_attri_by_include.
@@ -860,6 +1310,26 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
         INSERT lr_comp->* INTO TABLE result.
       ENDIF.
     ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD rtti_get_t_attri_by_oref.
+
+    DATA lo_descr TYPE REF TO cl_abap_typedescr.
+
+    " describe_by_object_ref raises the classic exception REFERENCE_IS_INITIAL
+    " for an initial reference - called functionally that is a runtime error no
+    " CATCH reaches
+    cl_abap_objectdescr=>describe_by_object_ref( EXPORTING  p_object_ref         = val
+                                                 RECEIVING p_descr_ref           = lo_descr
+                                                 EXCEPTIONS reference_is_initial = 1
+                                                            OTHERS               = 2 ).
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = `RTTI_REFERENCE_IS_INITIAL`.
+    ENDIF.
+    result = CAST cl_abap_classdescr( lo_descr )->attributes.
 
   ENDMETHOD.
 
@@ -919,6 +1389,111 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
                       t_attri       = result ) INTO TABLE mt_attri_cache.
     ENDIF.
 
+  ENDMETHOD.
+
+  METHOD rtti_get_t_ddic_fixed_values.
+
+    IF rollname IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    TRY.
+
+        cl_abap_typedescr=>describe_by_name( EXPORTING  p_name         = CONV string( rollname )
+                                             RECEIVING  p_descr_ref    = DATA(typedescr)
+                                             EXCEPTIONS type_not_found = 1
+                                                        OTHERS         = 2 ).
+        IF sy-subrc <> 0.
+          RETURN.
+        ENDIF.
+
+        DATA(elemdescr) = CAST cl_abap_elemdescr( typedescr ).
+
+        result = rtti_get_t_fixvalues( elemdescr = elemdescr
+                                       langu     = langu ).
+
+      CATCH cx_root ##NO_HANDLER.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD conv_exit.
+
+    DATA lv_message TYPE string.
+    DATA lx_error   TYPE REF TO cx_root.
+
+    DATA(conex) = COND string( WHEN output = abap_true
+                               THEN |CONVERSION_EXIT_{ convexit }_OUTPUT|
+                               ELSE |CONVERSION_EXIT_{ convexit }_INPUT| ).
+
+    TRY.
+        " CUNIT reads the unit in a language; the others take no such parameter
+        IF from IS SUPPLIED AND convexit = `CUNIT`.
+          CALL FUNCTION conex
+            EXPORTING
+              input    = from
+              language = sy-langu
+            IMPORTING
+              output   = value
+            EXCEPTIONS
+              " a plain MESSAGE TYPE E of the exit ends the request without it
+              error_message = 98
+              OTHERS        = 99.
+        ELSEIF from IS SUPPLIED.
+          CALL FUNCTION conex
+            EXPORTING
+              input  = from
+            IMPORTING
+              output = value
+            EXCEPTIONS
+              error_message = 98
+              OTHERS        = 99.
+        ELSEIF convexit = `CUNIT`.
+          CALL FUNCTION conex
+            EXPORTING
+              input    = value
+              language = sy-langu
+            IMPORTING
+              output   = value
+            EXCEPTIONS
+              error_message = 98
+              OTHERS        = 99.
+        ELSE.
+          CALL FUNCTION conex
+            EXPORTING
+              input  = value
+            IMPORTING
+              output = value
+            EXCEPTIONS
+              error_message = 98
+              OTHERS        = 99.
+        ENDIF.
+
+      CATCH cx_root INTO lx_error.
+        " no such exit, or a parameter it does not accept
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val = lx_error.
+    ENDTRY.
+
+    IF sy-subrc <> 0.
+      " the exit raised its exception with MESSAGE ... RAISING, or sent a
+      " plain MESSAGE TYPE E (error_message) - both leave it in sy-msg*
+      IF sy-msgid IS NOT INITIAL.
+        MESSAGE ID sy-msgid TYPE `E` NUMBER sy-msgno
+                WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4 INTO lv_message.
+      ELSE.
+        lv_message = |{ conex } failed|.
+      ENDIF.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = lv_message.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD time_get_timestamp.
+    GET TIME STAMP FIELD result.
   ENDMETHOD.
 
   METHOD time_get_timestampl.
@@ -1007,6 +1582,15 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD msg_get_t.
+
+    result = msg_get_internal( val ).
+    IF result IS INITIAL AND val2 IS NOT INITIAL.
+      result = msg_get_internal( val2 ).
+    ENDIF.
+
+  ENDMETHOD.
+
   METHOD rtti_check_clike.
 
     CASE rtti_get_type_kind( val ).
@@ -1033,387 +1617,6 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
     DATA(lv_type_kind) = rtti_get_type_kind( val ).
     result = xsdbool( lv_type_kind = cl_abap_datadescr=>typekind_hex
                       OR rtti_check_typekind_number( lv_type_kind ) = abap_true ).
-
-  ENDMETHOD.
-
-  METHOD conv_get_string_by_xstring.
-
-    DATA lv_invalid TYPE abap_bool.
-
-    " UTF-8 through the code-page method: one implementation of the two
-    " conversion APIs and their fallback, not two
-    conv_get_string_by_xstring_cp( EXPORTING val      = val
-                                             codepage = `UTF-8`
-                                             encoding = `UTF-8`
-                                   IMPORTING result   = result
-                                             invalid  = lv_invalid ).
-    IF lv_invalid = abap_true.
-      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-        EXPORTING
-          val = `INVALID_UTF8 - the bytes are no valid UTF-8`.
-    ENDIF.
-
-  ENDMETHOD.
-
-  METHOD conv_get_xstring_by_string.
-
-    DATA conv           TYPE REF TO object.
-    DATA conv_codepage  TYPE c LENGTH 21.
-    DATA conv_out_class TYPE c LENGTH 19.
-    DATA lx_first       TYPE REF TO cx_root.
-
-    TRY.
-
-        conv_codepage = `CL_ABAP_CONV_CODEPAGE`.
-        CALL METHOD (conv_codepage)=>create_out
-          RECEIVING
-            instance = conv.
-
-        CALL METHOD conv->(`IF_ABAP_CONV_OUT~CONVERT`)
-          EXPORTING
-            source = val
-          RECEIVING
-            result = result.
-        RETURN.
-
-      CATCH cx_root INTO lx_first ##NO_HANDLER.
-        " deliberate, same as conv_get_string_by_xstring: the capture is the
-        " handling, the fall-through is the point
-    ENDTRY.
-
-    " Guarded for the same reason as its counterpart above: an unguarded
-    " fallback let a raw dynamic-call exception out of a utility method.
-    TRY.
-
-        conv_out_class = `CL_ABAP_CONV_OUT_CE`.
-        CALL METHOD (conv_out_class)=>create
-          EXPORTING
-            encoding = `UTF-8`
-          RECEIVING
-            conv     = conv.
-
-        CALL METHOD conv->(`CONVERT`)
-          EXPORTING
-            data   = val
-          IMPORTING
-            buffer = result.
-
-      CATCH cx_root.
-        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-          EXPORTING
-            val      = |UNSUPPORTED_CODEPAGE_API - neither CL_ABAP_CONV_CODEPAGE | &&
-                       |nor CL_ABAP_CONV_OUT_CE could convert here|
-            previous = lx_first.
-    ENDTRY.
-
-  ENDMETHOD.
-
-  METHOD uuid_get_c32.
-    DATA lv_uuid      TYPE c LENGTH 32.
-    DATA lv_classname TYPE string.
-    DATA lv_fm        TYPE string.
-
-    TRY.
-
-        TRY.
-
-            lv_classname = `CL_SYSTEM_UUID`.
-            CALL METHOD (lv_classname)=>if_system_uuid_static~create_uuid_c32
-              RECEIVING
-                uuid = lv_uuid.
-
-          CATCH cx_root.
-
-            lv_fm = `GUID_CREATE`.
-            " error_message: a message the module sends would otherwise end
-            " the request, which no CATCH reaches
-            CALL FUNCTION lv_fm
-              IMPORTING
-                ev_guid_32    = lv_uuid
-              EXCEPTIONS
-                error_message = 1
-                OTHERS        = 2.
-            IF sy-subrc <> 0.
-              RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-                EXPORTING
-                  val = `GUID_CREATE_FAILED`.
-            ENDIF.
-
-        ENDTRY.
-
-        result = lv_uuid.
-
-      CATCH cx_root INTO DATA(lx_uuid).
-        " both UUID mechanisms failed - raise the framework exception so the
-        " consumer's single top-level catch can turn it into a handled error.
-        " ASSERT would raise the uncatchable ASSERTION_FAILED and bypass that
-        " catch (short dump instead of a handled error response).
-        " z2ui5_cx_sql_error reads a uuid when it renders its full report,
-        " so a renderer running while the raise below is on its way would
-        " re-enter this method. gv_uuid_failed makes that nested call return an
-        " empty UUID instead of raising again.
-        IF gv_uuid_failed = abap_true.
-          RETURN.
-        ENDIF.
-        gv_uuid_failed = abap_true.
-        TRY.
-            RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-              EXPORTING
-                val = lx_uuid.
-          CLEANUP.
-            CLEAR gv_uuid_failed.
-        ENDTRY.
-    ENDTRY.
-  ENDMETHOD.
-
-  METHOD itab_filter_check_field.
-
-    " a table, a deep structure or a reference cannot go into a string
-    " template - with no field list every component is visited, and a
-    " master-detail row (a table of children inside the row) dumped the
-    " whole filter. Such a component holds no text to match
-    IF rtti_check_printable( field ) = abap_false.
-      RETURN.
-    ENDIF.
-
-    result = itab_filter_check_text( text        = |{ field }|
-                                     search      = search
-                                     ignore_case = ignore_case ).
-
-  ENDMETHOD.
-
-  METHOD xml_srtti_parse_pair.
-
-    " both documents come from the database - nothing is deserialized before
-    " each is known to hold S-RTTI objects only (the data document too: the
-    " type it is read into can hold object references)
-    IF xml_srtti_check_classes( iv_type ) = abap_false OR xml_srtti_check_classes( iv_data ) = abap_false.
-      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-        EXPORTING
-          val = `The stored document names a class that is not part of S-RTTI - it is not read`.
-    ENDIF.
-
-    DATA srtti TYPE REF TO object.
-    CALL TRANSFORMATION id SOURCE XML iv_type RESULT srtti = srtti.
-    IF srtti IS NOT BOUND.
-      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-        EXPORTING
-          val = `The stored document holds no S-RTTI type description`.
-    ENDIF.
-
-    DATA rtti_type TYPE REF TO cl_abap_typedescr.
-    CALL METHOD srtti->(`GET_RTTI`)
-      RECEIVING
-        rtti = rtti_type.
-
-    DATA lo_datadescr TYPE REF TO cl_abap_datadescr.
-    lo_datadescr ?= rtti_type.
-
-    CREATE DATA result TYPE HANDLE lo_datadescr.
-    ASSIGN result->* TO FIELD-SYMBOL(<variable>).
-    CALL TRANSFORMATION id SOURCE XML iv_data RESULT dobj = <variable>.
-
-  ENDMETHOD.
-
-  METHOD xml_srtti_check_classes.
-
-    " asXML names the class of an object by the element that holds it, in an
-    " ABAP class namespace (http://www.sap.com/abapxml/classes/global, or
-    " .../class-pool/<pool> for a local class). Every such element must name
-    " an S-RTTI class. Read in upper case and stricter than XML where unsure
-    " - a refused document is a lost history entry, an accepted one would
-    " create objects of the writer's choice
-    CONSTANTS lc_class_ns TYPE string VALUE `HTTP://WWW.SAP.COM/ABAPXML/CLASSES/`.
-    DATA lt_decl     TYPE match_result_tab.
-    DATA lt_tag      TYPE match_result_tab.
-    DATA lt_prefix   TYPE string_table.
-    DATA ls_sub_pfx  TYPE submatch_result.
-    DATA ls_sub_val  TYPE submatch_result.
-    DATA lv_value    TYPE string.
-    DATA lv_prefix   TYPE string.
-    DATA lv_allowed  TYPE string.
-    DATA lv_offset   TYPE i.
-    DATA lv_ok       TYPE abap_bool.
-
-    DATA(lv_xml) = to_upper( val ).
-    DATA(lv_len) = strlen( lv_xml ).
-
-    " a DTD can declare namespaces and entities the scan below does not see
-    IF lv_xml CS `<!DOCTYPE` OR lv_xml CS `<!ENTITY`.
-      RETURN.
-    ENDIF.
-
-    " the class name prefixes S-RTTI writes: this repository's own copy
-    " (src/abap/00, z2ui5_cl_sql_srt_type, ..., vendored from
-    " abap-util/mirror-srtti) - by type, so a namespace rename carries it,
-    " and the name without TYPE is the prefix - and the original project
-    DATA lo_srtti TYPE REF TO z2ui5_cl_sql_srt_type.
-    DATA(lo_srtti_ref) = CAST cl_abap_refdescr( cl_abap_typedescr=>describe_by_data( lo_srtti ) ).
-    DATA(lv_core_class) = lo_srtti_ref->get_referenced_type( )->get_relative_name( ).
-    DATA(lt_allowed) = VALUE string_table(
-        ( substring( val = lv_core_class
-                     len = strlen( lv_core_class ) - strlen( `TYPE` ) ) )
-        ( `ZCL_SRTTI_` ) ).
-
-    " every namespace declaration, xmlns="..." or xmlns:p="..."
-    FIND ALL OCCURRENCES OF REGEX `XMLNS(:[^\s=/>]*)?\s*=\s*("[^"]*"|'[^']*')`
-         IN lv_xml RESULTS lt_decl.
-    LOOP AT lt_decl INTO DATA(ls_decl).
-      CLEAR: ls_sub_pfx, ls_sub_val.
-      READ TABLE ls_decl-submatches INDEX 1 INTO ls_sub_pfx.
-      READ TABLE ls_decl-submatches INDEX 2 INTO ls_sub_val.
-      lv_value = condense( substring( val = lv_xml
-                                      off = ls_sub_val-offset + 1
-                                      len = ls_sub_val-length - 2 ) ).
-      " a character reference could spell a class namespace unseen
-      IF lv_value CS `&`.
-        RETURN.
-      ENDIF.
-      IF find( val = lv_value sub = lc_class_ns ) <> 0.
-        CONTINUE.
-      ENDIF.
-      " S-RTTI never makes a class namespace the default one
-      IF ls_sub_pfx-offset < 0 OR ls_sub_pfx-length <= 1.
-        RETURN.
-      ENDIF.
-      INSERT substring( val = lv_xml
-                        off = ls_sub_pfx-offset + 1
-                        len = ls_sub_pfx-length - 1 ) INTO TABLE lt_prefix.
-    ENDLOOP.
-
-    " every element in one of those namespaces names an S-RTTI class
-    LOOP AT lt_prefix INTO lv_prefix.
-      CLEAR lt_tag.
-      FIND ALL OCCURRENCES OF |<{ lv_prefix }:| IN lv_xml RESULTS lt_tag.
-      LOOP AT lt_tag INTO DATA(ls_tag).
-        lv_offset = ls_tag-offset + ls_tag-length.
-        lv_ok = abap_false.
-        LOOP AT lt_allowed INTO lv_allowed.
-          IF lv_offset + strlen( lv_allowed ) <= lv_len
-              AND substring( val = lv_xml off = lv_offset len = strlen( lv_allowed ) ) = lv_allowed.
-            lv_ok = abap_true.
-            EXIT.
-          ENDIF.
-        ENDLOOP.
-        IF lv_ok = abap_false.
-          RETURN.
-        ENDIF.
-      ENDLOOP.
-    ENDLOOP.
-
-    result = abap_true.
-
-  ENDMETHOD.
-
-  METHOD rtti_check_typekind_number.
-
-    CASE val.
-      WHEN cl_abap_typedescr=>typekind_int
-          OR cl_abap_typedescr=>typekind_int1
-          OR cl_abap_typedescr=>typekind_int2
-          OR cl_abap_typedescr=>typekind_packed
-          OR cl_abap_typedescr=>typekind_float
-          OR cl_abap_typedescr=>typekind_decfloat16
-          OR cl_abap_typedescr=>typekind_decfloat34
-          OR `8`.
-        result = abap_true.
-    ENDCASE.
-
-  ENDMETHOD.
-
-  METHOD conv_get_string_by_xstring_cp.
-
-    DATA conv          TYPE REF TO object.
-    DATA conv_codepage TYPE c LENGTH 21.
-    DATA conv_in_class TYPE c LENGTH 18.
-    DATA lv_encoding   TYPE c LENGTH 20.
-    DATA lx_first      TYPE REF TO cx_root.
-
-    CLEAR result.
-    invalid = abap_false.
-
-    TRY.
-
-        conv_codepage = `CL_ABAP_CONV_CODEPAGE`.
-        CALL METHOD (conv_codepage)=>create_in
-          EXPORTING
-            codepage = codepage
-          RECEIVING
-            instance = conv.
-
-        CALL METHOD conv->(`IF_ABAP_CONV_IN~CONVERT`)
-          EXPORTING
-            source = val
-          RECEIVING
-            result = result.
-        RETURN.
-
-      CATCH cx_sy_conversion_codepage.
-        " the API is there and the bytes are not valid in this code page -
-        " the classic API would reject them too
-        CLEAR result.
-        invalid = abap_true.
-        RETURN.
-
-      CATCH cx_root INTO lx_first ##NO_HANDLER.
-        " deliberate: capturing the cause IS the handling - it is chained into
-        " UNSUPPORTED_CODEPAGE_API below if the classic API fails too. Falling
-        " through is the point; the modern class is absent on older releases,
-        " which is the whole reason both paths exist. A code page the modern
-        " class does not know (CX_PARAMETER_INVALID_RANGE) falls through too
-    ENDTRY.
-
-    " The classic API. Guarded by its own TRY since 2026-09: it used to be the
-    " BODY of the CATCH above, so when it failed too the dynamic-call
-    " exception left this method raw. On a release that has neither class -
-    " and in any runtime that is not an SAP system, where a dynamic
-    " CALL METHOD resolves nothing - that reached the caller as
-    " CX_SY_DYN_CALL_ILLEGAL_CLASS, which nothing here catches by name.
-    " The view builder is one of those callers and builds its
-    " control-character set through this method, so a missing codepage class
-    " took down every view render with an exception that named a kernel
-    " class rather than the framework.
-    TRY.
-
-        conv_in_class = `CL_ABAP_CONV_IN_CE`.
-        lv_encoding = encoding.
-        CALL METHOD (conv_in_class)=>create
-          EXPORTING
-            encoding = lv_encoding
-          RECEIVING
-            conv     = conv.
-
-        CALL METHOD conv->(`CONVERT`)
-          EXPORTING
-            input = val
-          IMPORTING
-            data  = result.
-
-      CATCH cx_sy_conversion_codepage.
-        CLEAR result.
-        invalid = abap_true.
-
-      CATCH cx_root.
-        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-          EXPORTING
-            val      = |UNSUPPORTED_CODEPAGE_API - neither CL_ABAP_CONV_CODEPAGE | &&
-                       |nor CL_ABAP_CONV_IN_CE could convert here|
-            previous = lx_first.
-    ENDTRY.
-
-  ENDMETHOD.
-
-  METHOD rtti_get_classname_by_ref.
-
-    " an unbound reference has no class - answer with an empty name instead
-    " of letting the RTTI call fail. Callers ask this while rendering (error
-    " context, response header), where a half-built object graph is normal
-    IF val IS NOT BOUND.
-      RETURN.
-    ENDIF.
-
-    result = substring_after( val = cl_abap_classdescr=>get_class_name( val )
-                              sub = `\CLASS=` ).
 
   ENDMETHOD.
 
@@ -1520,23 +1723,152 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD rtti_get_t_attri_by_oref.
+  METHOD rtti_create_tab_by_names.
 
-    DATA lo_descr TYPE REF TO cl_abap_typedescr.
+    DATA lt_comp TYPE abap_component_tab.
 
-    " describe_by_object_ref raises the classic exception REFERENCE_IS_INITIAL
-    " for an initial reference - called functionally that is a runtime error no
-    " CATCH reaches
-    cl_abap_objectdescr=>describe_by_object_ref( EXPORTING  p_object_ref         = val
-                                                 RECEIVING p_descr_ref           = lo_descr
-                                                 EXCEPTIONS reference_is_initial = 1
-                                                            OTHERS               = 2 ).
-    IF sy-subrc <> 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
-        EXPORTING
-          val = `RTTI_REFERENCE_IS_INITIAL`.
+    LOOP AT val INTO DATA(lv_name).
+      " a string per column - a fixed length would cut every longer value
+      INSERT VALUE #( name = lv_name
+                      type = cl_abap_elemdescr=>get_string( ) ) INTO TABLE lt_comp.
+    ENDLOOP.
+    result = rtti_create_tab_by_comps( lt_comp ).
+
+  ENDMETHOD.
+
+  METHOD rtti_create_tab_by_comps.
+
+    DATA lo_struct TYPE REF TO cl_abap_structdescr.
+    DATA lo_table  TYPE REF TO cl_abap_tabledescr.
+
+    lo_struct = cl_abap_structdescr=>create( val ).
+    lo_table = cl_abap_tabledescr=>create( p_line_type  = lo_struct
+                                           p_table_kind = cl_abap_tabledescr=>tablekind_std ).
+    CREATE DATA result TYPE HANDLE lo_table.
+
+  ENDMETHOD.
+
+  METHOD c_ends_with.
+
+    DATA(lv_val) = CONV string( val ).
+    DATA(lv_suffix) = CONV string( suffix ).
+    DATA(lv_len_suffix) = strlen( lv_suffix ).
+    DATA(lv_len_val) = strlen( lv_val ).
+
+    IF lv_len_val < lv_len_suffix.
+      result = abap_false.
+      RETURN.
     ENDIF.
-    result = CAST cl_abap_classdescr( lo_descr )->attributes.
+
+    DATA(lv_off) = lv_len_val - lv_len_suffix.
+    result = xsdbool( lv_val+lv_off(lv_len_suffix) = lv_suffix ).
+
+  ENDMETHOD.
+
+  METHOD rtti_check_typekind_number.
+
+    CASE val.
+      WHEN cl_abap_typedescr=>typekind_int
+          OR cl_abap_typedescr=>typekind_int1
+          OR cl_abap_typedescr=>typekind_int2
+          OR cl_abap_typedescr=>typekind_packed
+          OR cl_abap_typedescr=>typekind_float
+          OR cl_abap_typedescr=>typekind_decfloat16
+          OR cl_abap_typedescr=>typekind_decfloat34
+          OR `8`.
+        result = abap_true.
+    ENDCASE.
+
+  ENDMETHOD.
+
+  METHOD conv_string_to_number.
+
+    DATA(lv_val) = c_trim( CONV string( val ) ).
+
+    " Which separator is the decimal one:
+    " - both a dot and a comma occur: the one that occurs LAST
+    "   (`1.234,56` and `1,234.56` are both 1234.56)
+    " - only one kind, more than once: thousands separators, no decimals
+    "   (`1.234.567`, `1,000,000`)
+    " - only one kind, once: the decimal separator (`3,14`, `3.14`). So
+    "   `1,000` is 1 (European convention) - a single separator cannot be
+    "   told apart from a thousands separator, the decimal reading wins
+    " Every other separator is a thousands separator and is skipped.
+    DATA lv_dot_count   TYPE i.
+    DATA lv_comma_count TYPE i.
+    DATA lv_decimal     TYPE string.
+    DATA(lv_i) = 0.
+    DATA(lv_len) = strlen( lv_val ).
+    DATA(lv_last) = lv_len - 1.
+    WHILE lv_i < lv_len.
+      CASE lv_val+lv_i(1).
+        WHEN `.`.
+          lv_dot_count = lv_dot_count + 1.
+          lv_decimal = `.`.
+        WHEN `,`.
+          lv_comma_count = lv_comma_count + 1.
+          lv_decimal = `,`.
+      ENDCASE.
+      lv_i = lv_i + 1.
+    ENDWHILE.
+    " lv_decimal holds the last separator - right when both kinds occur
+    IF ( lv_dot_count = 0 OR lv_comma_count = 0 ) AND ( lv_dot_count > 1 OR lv_comma_count > 1 ).
+      CLEAR lv_decimal.
+    ENDIF.
+
+    " Normalize: keep only digits, minus, and the decimal separator as `.`
+    DATA(lv_clean) = ``.
+    lv_i = 0.
+    WHILE lv_i < lv_len.
+      DATA(lv_c) = lv_val+lv_i(1).
+      IF lv_c >= `0` AND lv_c <= `9`.
+        lv_clean = lv_clean && lv_c.
+      ELSEIF lv_c = `-` AND lv_i = 0.
+        lv_clean = lv_clean && lv_c.
+      ELSEIF lv_c = `-` AND lv_i = lv_last AND lv_val(1) <> `-`.
+        " the sign behind the number, as a MOVE and WRITE put it
+        lv_clean = `-` && lv_clean.
+      ELSEIF lv_c = lv_decimal.
+        lv_clean = lv_clean && `.`.
+      ENDIF.
+      " any other separator is a thousands separator - skipped
+      lv_i = lv_i + 1.
+    ENDWHILE.
+
+    " Validate the normalized value explicitly: it needs at least one
+    " digit and at most one decimal point (`1,234.5.6` keeps two). Return 0
+    " for invalid input - the JS transpiler converts such strings leniently
+    " instead of raising
+    DATA(lv_point_count) = count( val = lv_clean
+                                  sub = `.` ).
+    IF lv_point_count > 1 OR lv_clean NA `0123456789`.
+      result = 0.
+      RETURN.
+    ENDIF.
+
+    TRY.
+        result = lv_clean.
+      CATCH cx_root.
+        result = 0.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD check_abap_cloud.
+
+    IF gv_check_cloud_cached = abap_true.
+      result = gv_check_cloud.
+      RETURN.
+    ENDIF.
+
+    TRY.
+        cl_abap_typedescr=>describe_by_name( `T100` ).
+        gv_check_cloud = abap_false.
+      CATCH cx_root.
+        gv_check_cloud = abap_true.
+    ENDTRY.
+    gv_check_cloud_cached = abap_true.
+    result = gv_check_cloud.
 
   ENDMETHOD.
 
@@ -1550,13 +1882,373 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD msg_get_t.
+  METHOD rtti_get_t_fixvalues.
 
-    result = msg_get_internal( val ).
-    IF result IS INITIAL AND val2 IS NOT INITIAL.
-      result = msg_get_internal( val2 ).
+    TYPES:
+      BEGIN OF fixvalue,
+        low        TYPE c LENGTH 10,
+        high       TYPE c LENGTH 10,
+        option     TYPE c LENGTH 2,
+        ddlanguage TYPE c LENGTH 1,
+        ddtext     TYPE c LENGTH 60,
+      END OF fixvalue.
+    TYPES fixvalues TYPE STANDARD TABLE OF fixvalue WITH EMPTY KEY.
+    DATA lt_values TYPE fixvalues.
+
+    DATA lv_langu  TYPE c LENGTH 1.
+    DATA temp1     LIKE LINE OF lt_values.
+    DATA lr_fix    LIKE REF TO temp1.
+    DATA temp2     TYPE ty_s_fix_val.
+
+    lv_langu = ` `.
+    lv_langu = langu.
+
+    CALL METHOD elemdescr->(`GET_DDIC_FIXED_VALUES`)
+      EXPORTING
+        p_langu        = lv_langu
+      RECEIVING
+        p_fixed_values = lt_values
+      EXCEPTIONS
+        not_found      = 1
+        no_ddic_type   = 2
+        OTHERS         = 3.
+
+    LOOP AT lt_values REFERENCE INTO lr_fix.
+
+      CLEAR temp2.
+      temp2-low   = lr_fix->low.
+      temp2-high  = lr_fix->high.
+      temp2-descr = lr_fix->ddtext.
+      INSERT temp2
+             INTO TABLE result.
+
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD conv_encode_x_base64.
+    DATA lv_web_http_name TYPE c LENGTH 19.
+    DATA classname        TYPE c LENGTH 15.
+    DATA lx_first         TYPE REF TO cx_root.
+
+    TRY.
+
+        lv_web_http_name = `CL_WEB_HTTP_UTILITY`.
+        CALL METHOD (lv_web_http_name)=>(`ENCODE_X_BASE64`)
+          EXPORTING
+            unencoded = val
+          RECEIVING
+            encoded   = result.
+        RETURN.
+
+      CATCH cx_root INTO lx_first ##NO_HANDLER.
+        " see conv_decode_x_base64
+    ENDTRY.
+
+    TRY.
+
+        classname = `CL_HTTP_UTILITY`.
+        CALL METHOD (classname)=>(`ENCODE_X_BASE64`)
+          EXPORTING
+            unencoded = val
+          RECEIVING
+            encoded   = result.
+
+      CATCH cx_root.
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = `UNSUPPORTED_BASE64_API - neither CL_WEB_HTTP_UTILITY nor CL_HTTP_UTILITY could encode here`
+            previous = lx_first.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD conv_get_string_by_xstring.
+
+    DATA lv_invalid TYPE abap_bool.
+
+    " UTF-8 through the code-page method: one implementation of the two
+    " conversion APIs and their fallback, not two
+    conv_get_string_by_xstring_cp( EXPORTING val      = val
+                                             codepage = `UTF-8`
+                                             encoding = `UTF-8`
+                                   IMPORTING result   = result
+                                             invalid  = lv_invalid ).
+    IF lv_invalid = abap_true.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = `INVALID_UTF8 - the bytes are no valid UTF-8`.
     ENDIF.
 
+  ENDMETHOD.
+
+  METHOD conv_get_xstring_by_string.
+
+    DATA conv           TYPE REF TO object.
+    DATA conv_codepage  TYPE c LENGTH 21.
+    DATA conv_out_class TYPE c LENGTH 19.
+    DATA lx_first       TYPE REF TO cx_root.
+
+    TRY.
+
+        conv_codepage = `CL_ABAP_CONV_CODEPAGE`.
+        CALL METHOD (conv_codepage)=>create_out
+          RECEIVING
+            instance = conv.
+
+        CALL METHOD conv->(`IF_ABAP_CONV_OUT~CONVERT`)
+          EXPORTING
+            source = val
+          RECEIVING
+            result = result.
+        RETURN.
+
+      CATCH cx_root INTO lx_first ##NO_HANDLER.
+        " deliberate, same as conv_get_string_by_xstring: the capture is the
+        " handling, the fall-through is the point
+    ENDTRY.
+
+    " Guarded for the same reason as its counterpart above: an unguarded
+    " fallback let a raw dynamic-call exception out of a utility method.
+    TRY.
+
+        conv_out_class = `CL_ABAP_CONV_OUT_CE`.
+        CALL METHOD (conv_out_class)=>create
+          EXPORTING
+            encoding = `UTF-8`
+          RECEIVING
+            conv     = conv.
+
+        CALL METHOD conv->(`CONVERT`)
+          EXPORTING
+            data   = val
+          IMPORTING
+            buffer = result.
+
+      CATCH cx_root.
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = |UNSUPPORTED_CODEPAGE_API - neither CL_ABAP_CONV_CODEPAGE | &&
+                       |nor CL_ABAP_CONV_OUT_CE could convert here|
+            previous = lx_first.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD rtti_get_data_element_texts.
+
+    DATA data_element_name TYPE string.
+    DATA lv_do_fallback    TYPE abap_bool.
+
+    data_element_name = val.
+
+    TRY.
+        rtti_get_dtel_texts_by_ddic( EXPORTING name        = data_element_name
+                                     IMPORTING texts       = result
+                                               do_fallback = lv_do_fallback ).
+      CATCH cx_root.
+        rtti_get_dtel_texts_by_xco( EXPORTING name        = data_element_name
+                                    IMPORTING texts       = result
+                                              do_fallback = lv_do_fallback ).
+    ENDTRY.
+
+    IF lv_do_fallback = abap_true AND result IS INITIAL.
+      result-header = val.
+      result-long = val.
+      result-medium = val.
+      result-short = val.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD rtti_get_dtel_texts_by_ddic.
+
+    DATA ddic_ref TYPE REF TO data.
+    DATA: BEGIN OF ddic,
+            reptext   TYPE string,
+            scrtext_s TYPE string,
+            scrtext_m TYPE string,
+            scrtext_l TYPE string,
+          END OF ddic.
+    DATA struct_descr TYPE REF TO cl_abap_structdescr.
+    FIELD-SYMBOLS <ddic> TYPE data.
+    DATA lo_typedescr TYPE REF TO cl_abap_typedescr.
+
+    CLEAR texts.
+    do_fallback = abap_false.
+
+    cl_abap_typedescr=>describe_by_name( `T100` ).
+
+    struct_descr ?= cl_abap_structdescr=>describe_by_name( `DFIES` ).
+
+    CREATE DATA ddic_ref TYPE HANDLE struct_descr.
+
+    " IS ASSIGNED, not sy-subrc, and a RETURN rather than an ASSERT: the
+    " symbol is the unassign_data shape (#1937), and an ASSERTION_FAILED
+    " here is a short dump the caller's own TRY cannot take - so the XCO
+    " fallback it exists for would never run. The two branches below answer
+    " a failure the same way
+    ASSIGN ddic_ref->* TO <ddic>.
+    IF <ddic> IS NOT ASSIGNED.
+      RETURN.
+    ENDIF.
+
+    cl_abap_elemdescr=>describe_by_name( EXPORTING  p_name     = name
+                                         RECEIVING p_descr_ref = lo_typedescr
+                                         EXCEPTIONS OTHERS     = 1 ).
+    IF sy-subrc <> 0.
+      RETURN.
+    ENDIF.
+
+    CALL METHOD lo_typedescr->(`GET_DDIC_FIELD`)
+      RECEIVING
+        p_flddescr   = <ddic>
+      EXCEPTIONS
+        not_found    = 1
+        no_ddic_type = 2
+        OTHERS       = 3.
+    IF sy-subrc <> 0.
+      RETURN.
+    ENDIF.
+
+    MOVE-CORRESPONDING <ddic> TO ddic.
+    texts-header = ddic-reptext.
+    texts-short  = ddic-scrtext_s.
+    texts-medium = ddic-scrtext_m.
+    texts-long   = ddic-scrtext_l.
+    do_fallback  = abap_true.
+
+  ENDMETHOD.
+
+  METHOD rtti_get_dtel_texts_by_xco.
+
+    DATA data_element TYPE REF TO object.
+    DATA content      TYPE REF TO object.
+    DATA exists       TYPE abap_bool.
+    DATA lv_xco_cp_abap_dictionary TYPE string.
+    " A dynamic call checks its actual parameters against the formal ones at
+    " runtime and converts nothing, so both sides are typed exactly as XCO
+    " declares them. The name is sxco_ad_object_name (CHAR30), passed by
+    " reference - a string there raised CX_SY_DYN_CALL_ILLEGAL_TYPE. Each
+    " label is if_xco_dtel_content=>ts_field_label, a text (CHAR60) and its
+    " length (NUMC2) - received into a string, every one raised the same.
+    " Both ended in the CATCH below, so on ABAP Cloud every data element came
+    " back with empty texts (or its own name, as the caller's fallback). The
+    " shapes are written out because the XCO types exist on cloud only
+    DATA lv_name TYPE c LENGTH 30.
+    DATA: BEGIN OF ls_label,
+            text   TYPE c LENGTH 60,
+            length TYPE n LENGTH 2,
+          END OF ls_label.
+
+    CLEAR texts.
+    do_fallback = abap_false.
+
+    TRY.
+        lv_name = name.
+        lv_xco_cp_abap_dictionary = `XCO_CP_ABAP_DICTIONARY`.
+        CALL METHOD (lv_xco_cp_abap_dictionary)=>(`DATA_ELEMENT`)
+          EXPORTING
+            iv_name         = lv_name
+          RECEIVING
+            ro_data_element = data_element.
+
+        CALL METHOD data_element->(`IF_XCO_AD_DATA_ELEMENT~EXISTS`)
+          RECEIVING
+            rv_exists = exists.
+
+        IF exists = abap_false.
+          RETURN.
+        ENDIF.
+
+        CALL METHOD data_element->(`IF_XCO_AD_DATA_ELEMENT~CONTENT`)
+          RECEIVING
+            ro_content = content.
+
+        CALL METHOD content->(`IF_XCO_DTEL_CONTENT~GET_HEADING_FIELD_LABEL`)
+          RECEIVING
+            rs_heading_field_label = ls_label.
+        texts-header = ls_label-text.
+
+        CALL METHOD content->(`IF_XCO_DTEL_CONTENT~GET_SHORT_FIELD_LABEL`)
+          RECEIVING
+            rs_short_field_label = ls_label.
+        texts-short = ls_label-text.
+
+        CALL METHOD content->(`IF_XCO_DTEL_CONTENT~GET_MEDIUM_FIELD_LABEL`)
+          RECEIVING
+            rs_medium_field_label = ls_label.
+        texts-medium = ls_label-text.
+
+        CALL METHOD content->(`IF_XCO_DTEL_CONTENT~GET_LONG_FIELD_LABEL`)
+          RECEIVING
+            rs_long_field_label = ls_label.
+        texts-long = ls_label-text.
+
+        do_fallback = abap_true.
+
+      CATCH cx_root.
+        do_fallback = abap_true.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD uuid_get_c32.
+    DATA lv_uuid      TYPE c LENGTH 32.
+    DATA lv_classname TYPE string.
+    DATA lv_fm        TYPE string.
+
+    TRY.
+
+        TRY.
+
+            lv_classname = `CL_SYSTEM_UUID`.
+            CALL METHOD (lv_classname)=>if_system_uuid_static~create_uuid_c32
+              RECEIVING
+                uuid = lv_uuid.
+
+          CATCH cx_root.
+
+            lv_fm = `GUID_CREATE`.
+            " error_message: a message the module sends would otherwise end
+            " the request, which no CATCH reaches
+            CALL FUNCTION lv_fm
+              IMPORTING
+                ev_guid_32    = lv_uuid
+              EXCEPTIONS
+                error_message = 1
+                OTHERS        = 2.
+            IF sy-subrc <> 0.
+              RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+                EXPORTING
+                  val = `GUID_CREATE_FAILED`.
+            ENDIF.
+
+        ENDTRY.
+
+        result = lv_uuid.
+
+      CATCH cx_root INTO DATA(lx_uuid).
+        " both UUID mechanisms failed - raise the framework exception so the
+        " consumer's single top-level catch can turn it into a handled error.
+        " ASSERT would raise the uncatchable ASSERTION_FAILED and bypass that
+        " catch (short dump instead of a handled error response).
+        " z2ui5_cx_sql_error reads a uuid when it renders its full report,
+        " so a renderer running while the raise below is on its way would
+        " re-enter this method. gv_uuid_failed makes that nested call return an
+        " empty UUID instead of raising again.
+        IF gv_uuid_failed = abap_true.
+          RETURN.
+        ENDIF.
+        gv_uuid_failed = abap_true.
+        TRY.
+            RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+              EXPORTING
+                val = lx_uuid.
+          CLEANUP.
+            CLEAR gv_uuid_failed.
+        ENDTRY.
+    ENDTRY.
   ENDMETHOD.
 
   METHOD msg_get_internal.
@@ -2111,6 +2803,538 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
       ELSE |Operation failed (cause code { cause })| ).
   ENDMETHOD.
 
+  METHOD zip_pack.
+
+    DATA lo_zip TYPE REF TO object.
+
+    TRY.
+
+        CREATE OBJECT lo_zip TYPE ('CL_ABAP_ZIP').
+        LOOP AT files INTO DATA(ls_file).
+          CALL METHOD lo_zip->('ADD')
+            EXPORTING
+              name    = ls_file-name
+              content = ls_file-content.
+        ENDLOOP.
+        CALL METHOD lo_zip->('SAVE')
+          RECEIVING
+            zip = result.
+
+      CATCH cx_root INTO DATA(x).
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error EXPORTING val = x.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD xml_reader_create.
+
+    TRY.
+        " no option set: as it comes, the reader reports a text of blanks
+        " only where it is the whole content of an element and leaves out
+        " the indentation between two elements - what a caller wants
+        result = cl_sxml_string_reader=>create( val ).
+      CATCH cx_root INTO DATA(x).
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = `XML_READER_ERROR - the document cannot be read`
+            previous = x.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD xml_reader_next.
+
+    DATA lo_reader TYPE REF TO if_sxml_reader.
+
+    CLEAR kind.
+    CLEAR name.
+    CLEAR value.
+    CLEAR t_attribute.
+
+    TRY.
+        lo_reader ?= reader.
+        lo_reader->next_node( ).
+
+        CASE lo_reader->node_type.
+          WHEN if_sxml_node=>co_nt_element_open.
+            kind = cs_xml_node-open.
+            name = lo_reader->name.
+            IF t_attribute IS SUPPLIED.
+              " next_attribute( ) walks the attributes of the element the
+              " reader stands on and leaves the attribute kind behind the
+              " last one - the way that is there since 7.02
+              DO.
+                lo_reader->next_attribute( ).
+                IF lo_reader->node_type <> if_sxml_node=>co_nt_attribute.
+                  EXIT.
+                ENDIF.
+                INSERT VALUE #( name  = lo_reader->name
+                                value = lo_reader->value ) INTO TABLE t_attribute.
+              ENDDO.
+            ENDIF.
+          WHEN if_sxml_node=>co_nt_element_close.
+            kind = cs_xml_node-close.
+            name = lo_reader->name.
+          WHEN if_sxml_node=>co_nt_value.
+            kind = cs_xml_node-value.
+            value = lo_reader->value.
+          WHEN OTHERS.
+            " co_nt_final, and whatever a later release may add
+            kind = cs_xml_node-end.
+        ENDCASE.
+
+      CATCH cx_root INTO DATA(x).
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = `XML_READER_ERROR - the document is not well-formed XML`
+            previous = x.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD zip_unpack.
+
+    CONSTANTS lc_signature TYPE x LENGTH 2 VALUE '504B'.
+    DATA lo_zip    TYPE REF TO object.
+    DATA lv_name   TYPE string.
+    DATA lv_error  TYPE string.
+    DATA ls_result LIKE LINE OF result.
+
+    FIELD-SYMBOLS <files> TYPE ANY TABLE.
+    FIELD-SYMBOLS <file>  TYPE any.
+    FIELD-SYMBOLS <name>  TYPE any.
+
+    " every ZIP archive starts with PK. Checked here, for the same answer
+    " on every runtime: what the ZIP class does with other bytes differs,
+    " and the transpiled one takes them without a word
+    IF xstrlen( val ) < 4 OR val(2) <> lc_signature.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = `ZIP_PARSE_ERROR - the data is no ZIP archive`.
+    ENDIF.
+
+    TRY.
+
+        CREATE OBJECT lo_zip TYPE ('CL_ABAP_ZIP').
+        " LOAD and GET report a broken archive with a classic exception -
+        " not taken here, it ends the program with a dump, and a file a
+        " user uploads is broken often enough (cut off, or damaged)
+        CALL METHOD lo_zip->('LOAD')
+          EXPORTING
+            zip             = val
+          EXCEPTIONS
+            zip_parse_error = 1
+            OTHERS          = 2.
+        IF sy-subrc <> 0.
+          lv_error = `ZIP_PARSE_ERROR - the data is no ZIP archive`.
+        ELSE.
+          ASSIGN lo_zip->('FILES') TO <files>.
+          LOOP AT <files> ASSIGNING <file>.
+            ASSIGN COMPONENT `NAME` OF STRUCTURE <file> TO <name>.
+            lv_name = <name>.
+
+            ls_result = VALUE #( name = lv_name ).
+            CALL METHOD lo_zip->('GET')
+              EXPORTING
+                name                    = lv_name
+              IMPORTING
+                content                 = ls_result-content
+              EXCEPTIONS
+                zip_index_error         = 1
+                zip_decompression_error = 2
+                OTHERS                  = 3.
+            IF sy-subrc <> 0.
+              lv_error = |ZIP_PARSE_ERROR - the file { lv_name } of the archive cannot be unpacked|.
+              EXIT.
+            ENDIF.
+            INSERT ls_result INTO TABLE result.
+          ENDLOOP.
+        ENDIF.
+
+      CATCH cx_root INTO DATA(x).
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = `ZIP_PARSE_ERROR - the ZIP archive cannot be read`
+            previous = x.
+    ENDTRY.
+
+    " raised behind the TRY: in it, the handler above would wrap it again
+    IF lv_error IS NOT INITIAL.
+      CLEAR result.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = lv_error.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD zip_load.
+
+    CONSTANTS lc_signature TYPE x LENGTH 2 VALUE '504B'.
+    DATA lv_error TYPE string.
+
+    IF xstrlen( val ) < 4 OR val(2) <> lc_signature.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = `ZIP_PARSE_ERROR - the data is no ZIP archive`.
+    ENDIF.
+
+    TRY.
+        CREATE OBJECT result TYPE ('CL_ABAP_ZIP').
+        " a broken archive is reported with a classic exception, which
+        " would end the program with a dump
+        CALL METHOD result->('LOAD')
+          EXPORTING
+            zip             = val
+          EXCEPTIONS
+            zip_parse_error = 1
+            OTHERS          = 2.
+        IF sy-subrc <> 0.
+          lv_error = `ZIP_PARSE_ERROR - the data is no ZIP archive`.
+        ENDIF.
+      CATCH cx_root INTO DATA(x).
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = `ZIP_PARSE_ERROR - the ZIP archive cannot be read`
+            previous = x.
+    ENDTRY.
+    IF lv_error IS NOT INITIAL.
+      CLEAR result.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = lv_error.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD zip_names.
+
+    FIELD-SYMBOLS <files> TYPE ANY TABLE.
+    FIELD-SYMBOLS <file>  TYPE any.
+    FIELD-SYMBOLS <name>  TYPE any.
+
+    ASSIGN zip->('FILES') TO <files>.
+    IF <files> IS NOT ASSIGNED.
+      RETURN.
+    ENDIF.
+    LOOP AT <files> ASSIGNING <file>.
+      ASSIGN COMPONENT `NAME` OF STRUCTURE <file> TO <name>.
+      INSERT CONV string( <name> ) INTO TABLE result.
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD zip_get.
+
+    DATA lv_name TYPE string.
+
+    lv_name = name.
+    TRY.
+        CALL METHOD zip->('GET')
+          EXPORTING
+            name                    = lv_name
+          IMPORTING
+            content                 = result
+          EXCEPTIONS
+            zip_index_error         = 1
+            zip_decompression_error = 2
+            OTHERS                  = 3.
+        DATA(lv_subrc) = sy-subrc.
+      CATCH cx_root INTO DATA(x).
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = |ZIP_PARSE_ERROR - the file { lv_name } of the archive cannot be unpacked|
+            previous = x.
+    ENDTRY.
+    IF lv_subrc <> 0.
+      CLEAR result.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = |ZIP_PARSE_ERROR - the file { lv_name } of the archive cannot be unpacked|.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD c_get_codepoints.
+
+    DATA lv_x     TYPE xstring.
+    DATA lv_byte  TYPE i.
+    DATA lv_cp    TYPE i.
+    DATA lv_more  TYPE i.
+    DATA lv_off   TYPE i.
+    DATA lv_high  TYPE i.
+    DATA lv_lines TYPE i.
+
+    " the UTF-8 bytes, decoded by hand: the one conversion every release
+    " and the transpiler have, and no character-code API is needed
+    lv_x = conv_get_xstring_by_string( CONV string( val ) ).
+    DATA(lv_len) = xstrlen( lv_x ).
+
+    WHILE lv_off < lv_len.
+
+      lv_byte = lv_x+lv_off(1).
+      lv_off = lv_off + 1.
+      IF lv_byte < 128.
+        lv_cp = lv_byte.
+        lv_more = 0.
+      ELSEIF lv_byte < 224.
+        lv_cp = lv_byte MOD 32.
+        lv_more = 1.
+      ELSEIF lv_byte < 240.
+        lv_cp = lv_byte MOD 16.
+        lv_more = 2.
+      ELSE.
+        lv_cp = lv_byte MOD 8.
+        lv_more = 3.
+      ENDIF.
+
+      DO lv_more TIMES.
+        IF lv_off >= lv_len.
+          EXIT.
+        ENDIF.
+        lv_byte = lv_x+lv_off(1).
+        lv_off = lv_off + 1.
+        lv_cp = lv_cp * 64 + ( lv_byte MOD 64 ).
+      ENDDO.
+
+      " a converter that writes a surrogate pair as two three-byte
+      " sequences (CESU-8): the low half joins the high half before it
+      IF lv_cp >= 56320 AND lv_cp <= 57343 AND lv_high > 0.
+        lv_cp = 65536 + ( lv_high - 55296 ) * 1024 + ( lv_cp - 56320 ).
+        lv_lines = lines( result ).
+        DELETE result INDEX lv_lines.
+      ENDIF.
+      IF lv_cp >= 55296 AND lv_cp <= 56319.
+        lv_high = lv_cp.
+      ELSE.
+        lv_high = 0.
+      ENDIF.
+
+      INSERT lv_cp INTO TABLE result.
+
+    ENDWHILE.
+
+  ENDMETHOD.
+
+  METHOD c_escape_xml.
+
+    " one CA scan up front: replace( occ = 0 ) copies the whole string on
+    " every call even when nothing matches, and a value without any special
+    " character is the COMMON case - that made every attribute value pay for
+    " seven full copies. A value that does carry one still runs all seven
+    " replaces below, unchanged
+    IF gv_xml_escape_specials IS INITIAL.
+      " the XML-illegal control characters as one string, so the CA scan
+      " stays a single statement; built from their UTF-8 bytes. Behind them
+      " the two non-characters U+FFFE and U+FFFF (EF BF BE, EF BF BF): a
+      " legacy long text through a broken codepage conversion carries them,
+      " and the XMLView parser refuses the whole document for one of them
+      TRY.
+          gv_xml_escape_controls = conv_get_string_by_xstring(
+              CONV xstring( `000102030405060708` && `0B0C` && `0E0F101112131415161718191A1B1C1D1E1F`
+                            && `EFBFBE` && `EFBFBF` ) ).
+        CATCH z2ui5_cx_sql_error.
+          " No codepage API here (UNSUPPORTED_CODEPAGE_API). Degrade instead of
+          " failing: the set stays empty, the CA scan below then matches no
+          " control character and the drop loop never runs, while `&`, `<`, `>`,
+          " `"`, newline, CR and tab are escaped exactly as before. Dropping
+          " those 30 exotic bytes is a repair for legacy long texts, not a
+          " correctness requirement of the view - so losing it must not cost
+          " the render. Before this, a missing class raised out of the utility
+          " and took down every view on the first escape of the process.
+          CLEAR gv_xml_escape_controls.
+      ENDTRY.
+      gv_xml_escape_specials = `&<>"`
+          && cv_char_util_newline
+          && cv_char_util_cr_lf(1)
+          && cv_char_util_horizontal_tab
+          && gv_xml_escape_controls.
+    ENDIF.
+    result = val.
+    IF result NA gv_xml_escape_specials.
+      RETURN.
+    ENDIF.
+
+    result = replace( val  = result
+                      sub  = `&`
+                      with = `&amp;`
+                      occ  = 0 ).
+    result = replace( val  = result
+                      sub  = `<`
+                      with = `&lt;`
+                      occ  = 0 ).
+    result = replace( val  = result
+                      sub  = `>`
+                      with = `&gt;`
+                      occ  = 0 ).
+    result = replace( val  = result
+                      sub  = `"`
+                      with = `&quot;`
+                      occ  = 0 ).
+    " whitespace as character references - a literal LF/CR/TAB in an attribute
+    " value is turned into a plain space by XML attribute-value normalization,
+    " so line breaks (e.g. a two-line noDataText) would silently disappear
+    result = replace( val  = result
+                      sub  = cv_char_util_newline
+                      with = `&#xA;`
+                      occ  = 0 ).
+    result = replace( val  = result
+                      sub  = cv_char_util_cr_lf(1)
+                      with = `&#xD;`
+                      occ  = 0 ).
+    result = replace( val  = result
+                      sub  = cv_char_util_horizontal_tab
+                      with = `&#x9;`
+                      occ  = 0 ).
+
+    " what is left of the control range is illegal in XML 1.0 outright -
+    " U+0000-U+0008, U+000B, U+000C, U+000E-U+001F cannot even be written
+    " as character references, and UI5's XMLView parser rejects the whole
+    " document over one such byte (a form feed or record separator out of a
+    " legacy long text blanks the view). They carry no meaning in an
+    " attribute value, so they are dropped. Only reached for a value that
+    " passed the CA scan above - see gv_xml_escape_specials
+    IF result CA gv_xml_escape_controls.
+      " one replace per character, no regex: [[:cntrl:]] is not a class every
+      " runtime this code runs on knows (the transpiled one left every byte
+      " in place), and this branch is the rare one
+      DATA(lv_off) = 0.
+      DATA(lv_len) = strlen( gv_xml_escape_controls ).
+      WHILE lv_off < lv_len.
+        result = replace( val  = result
+                          sub  = gv_xml_escape_controls+lv_off(1)
+                          with = ``
+                          occ  = 0 ).
+        lv_off = lv_off + 1.
+      ENDWHILE.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD time_stampl_to_tz.
+
+    DATA lv_tz TYPE c LENGTH 6.
+
+    CLEAR date.
+    CLEAR time.
+    lv_tz = time_check_zone( tz ).
+
+    " 8: the zone is not in TTZZ, 12: the time stamp is no valid one
+    CONVERT TIME STAMP val TIME ZONE lv_tz INTO DATE date TIME time.
+    IF sy-subrc >= 8.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = |TIME_STAMPL_TO_TZ: { val } cannot be converted to time zone { lv_tz } (sy-subrc { sy-subrc })|.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD time_check_zone.
+
+    result = c_trim( tz ).
+    IF strlen( result ) > 6.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = |{ result } is no SAP time zone key (TTZZ, at most six characters)|.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD currency_get_decimals.
+
+    DATA lr_row TYPE REF TO data.
+    FIELD-SYMBOLS <row>  TYPE any.
+    FIELD-SYMBOLS <comp> TYPE any.
+
+    result = 2.
+    DATA(lv_key) = to_upper( c_trim( currency ) ).
+    IF lv_key IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    TRY.
+        IF check_abap_cloud( ) = abap_true.
+          DATA(lv_tab) = `I_CURRENCY`.
+        ELSE.
+          lv_tab = `TCURX`.
+        ENDIF.
+        CREATE DATA lr_row TYPE (lv_tab).
+        ASSIGN lr_row->* TO <row>.
+        IF check_abap_cloud( ) = abap_true.
+          SELECT SINGLE *
+            FROM (lv_tab)
+            WHERE currency = @lv_key
+            INTO CORRESPONDING FIELDS OF @<row>.
+        ELSE.
+          SELECT SINGLE *
+            FROM (lv_tab)
+            WHERE currkey = @lv_key
+            INTO CORRESPONDING FIELDS OF @<row>.
+        ENDIF.
+        IF sy-subrc <> 0.
+          RETURN.
+        ENDIF.
+        ASSIGN COMPONENT `DECIMALS` OF STRUCTURE <row> TO <comp>.
+        IF <comp> IS NOT ASSIGNED.
+          ASSIGN COMPONENT `CURRDEC` OF STRUCTURE <row> TO <comp>.
+        ENDIF.
+        IF <comp> IS ASSIGNED.
+          result = <comp>.
+        ENDIF.
+      CATCH cx_root ##NO_HANDLER.
+        " no table to read - the rule of the system: two
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD unit_get_decimals.
+
+    DATA lr_row TYPE REF TO data.
+    FIELD-SYMBOLS <row>  TYPE any.
+    FIELD-SYMBOLS <comp> TYPE any.
+
+    result = -1.
+    DATA(lv_key) = to_upper( c_trim( unit ) ).
+    IF lv_key IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    TRY.
+        IF check_abap_cloud( ) = abap_true.
+          DATA(lv_tab) = `I_UNITOFMEASURE`.
+        ELSE.
+          lv_tab = `T006`.
+        ENDIF.
+        CREATE DATA lr_row TYPE (lv_tab).
+        ASSIGN lr_row->* TO <row>.
+        IF check_abap_cloud( ) = abap_true.
+          SELECT SINGLE *
+            FROM (lv_tab)
+            WHERE unitofmeasure = @lv_key
+            INTO CORRESPONDING FIELDS OF @<row>.
+        ELSE.
+          SELECT SINGLE *
+            FROM (lv_tab)
+            WHERE msehi = @lv_key
+            INTO CORRESPONDING FIELDS OF @<row>.
+        ENDIF.
+        IF sy-subrc <> 0.
+          RETURN.
+        ENDIF.
+        " the decimals for display - the view names them one way, T006 another
+        ASSIGN COMPONENT `UNITOFMEASUREDSPNMBROFDCMLS` OF STRUCTURE <row> TO <comp>.
+        IF <comp> IS NOT ASSIGNED.
+          ASSIGN COMPONENT `DECAN` OF STRUCTURE <row> TO <comp>.
+        ENDIF.
+        IF <comp> IS ASSIGNED.
+          result = <comp>.
+        ENDIF.
+      CATCH cx_root ##NO_HANDLER.
+        " no table to read - unknown
+    ENDTRY.
+
+  ENDMETHOD.
+
   METHOD check_msg_container.
 
     DATA(lv_kind) = rtti_get_type_kind( val ).
@@ -2157,6 +3381,22 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
       CATCH cx_root.
         CLEAR result.
     ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD itab_filter_check_field.
+
+    " a table, a deep structure or a reference cannot go into a string
+    " template - with no field list every component is visited, and a
+    " master-detail row (a table of children inside the row) dumped the
+    " whole filter. Such a component holds no text to match
+    IF rtti_check_printable( field ) = abap_false.
+      RETURN.
+    ENDIF.
+
+    result = itab_filter_check_text( text        = |{ field }|
+                                     search      = search
+                                     ignore_case = ignore_case ).
 
   ENDMETHOD.
 
@@ -2225,6 +3465,39 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD xml_srtti_parse_pair.
+
+    " both documents come from the database - nothing is deserialized before
+    " each is known to hold S-RTTI objects only (the data document too: the
+    " type it is read into can hold object references)
+    IF xml_srtti_check_classes( iv_type ) = abap_false OR xml_srtti_check_classes( iv_data ) = abap_false.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = `The stored document names a class that is not part of S-RTTI - it is not read`.
+    ENDIF.
+
+    DATA srtti TYPE REF TO object.
+    CALL TRANSFORMATION id SOURCE XML iv_type RESULT srtti = srtti.
+    IF srtti IS NOT BOUND.
+      RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+        EXPORTING
+          val = `The stored document holds no S-RTTI type description`.
+    ENDIF.
+
+    DATA rtti_type TYPE REF TO cl_abap_typedescr.
+    CALL METHOD srtti->(`GET_RTTI`)
+      RECEIVING
+        rtti = rtti_type.
+
+    DATA lo_datadescr TYPE REF TO cl_abap_datadescr.
+    lo_datadescr ?= rtti_type.
+
+    CREATE DATA result TYPE HANDLE lo_datadescr.
+    ASSIGN result->* TO FIELD-SYMBOL(<variable>).
+    CALL TRANSFORMATION id SOURCE XML iv_data RESULT dobj = <variable>.
+
+  ENDMETHOD.
+
   METHOD msg_get_rap_cause_value.
 
     " the name of an IF_ABAP_BEHV=>T_FAIL_CAUSE value to its base value;
@@ -2246,4 +3519,177 @@ CLASS z2ui5_cl_sql_context IMPLEMENTATION.
       ELSE -1 ).
 
   ENDMETHOD.
+
+  METHOD conv_get_string_by_xstring_cp.
+
+    DATA conv          TYPE REF TO object.
+    DATA conv_codepage TYPE c LENGTH 21.
+    DATA conv_in_class TYPE c LENGTH 18.
+    DATA lv_encoding   TYPE c LENGTH 20.
+    DATA lx_first      TYPE REF TO cx_root.
+
+    CLEAR result.
+    invalid = abap_false.
+
+    TRY.
+
+        conv_codepage = `CL_ABAP_CONV_CODEPAGE`.
+        CALL METHOD (conv_codepage)=>create_in
+          EXPORTING
+            codepage = codepage
+          RECEIVING
+            instance = conv.
+
+        CALL METHOD conv->(`IF_ABAP_CONV_IN~CONVERT`)
+          EXPORTING
+            source = val
+          RECEIVING
+            result = result.
+        RETURN.
+
+      CATCH cx_sy_conversion_codepage.
+        " the API is there and the bytes are not valid in this code page -
+        " the classic API would reject them too
+        CLEAR result.
+        invalid = abap_true.
+        RETURN.
+
+      CATCH cx_root INTO lx_first ##NO_HANDLER.
+        " deliberate: capturing the cause IS the handling - it is chained into
+        " UNSUPPORTED_CODEPAGE_API below if the classic API fails too. Falling
+        " through is the point; the modern class is absent on older releases,
+        " which is the whole reason both paths exist. A code page the modern
+        " class does not know (CX_PARAMETER_INVALID_RANGE) falls through too
+    ENDTRY.
+
+    " The classic API. Guarded by its own TRY since 2026-09: it used to be the
+    " BODY of the CATCH above, so when it failed too the dynamic-call
+    " exception left this method raw. On a release that has neither class -
+    " and in any runtime that is not an SAP system, where a dynamic
+    " CALL METHOD resolves nothing - that reached the caller as
+    " CX_SY_DYN_CALL_ILLEGAL_CLASS, which nothing here catches by name.
+    " The view builder is one of those callers and builds its
+    " control-character set through this method, so a missing codepage class
+    " took down every view render with an exception that named a kernel
+    " class rather than the framework.
+    TRY.
+
+        conv_in_class = `CL_ABAP_CONV_IN_CE`.
+        lv_encoding = encoding.
+        CALL METHOD (conv_in_class)=>create
+          EXPORTING
+            encoding = lv_encoding
+          RECEIVING
+            conv     = conv.
+
+        CALL METHOD conv->(`CONVERT`)
+          EXPORTING
+            input = val
+          IMPORTING
+            data  = result.
+
+      CATCH cx_sy_conversion_codepage.
+        CLEAR result.
+        invalid = abap_true.
+
+      CATCH cx_root.
+        RAISE EXCEPTION TYPE z2ui5_cx_sql_error
+          EXPORTING
+            val      = |UNSUPPORTED_CODEPAGE_API - neither CL_ABAP_CONV_CODEPAGE | &&
+                       |nor CL_ABAP_CONV_IN_CE could convert here|
+            previous = lx_first.
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD xml_srtti_check_classes.
+
+    " asXML names the class of an object by the element that holds it, in an
+    " ABAP class namespace (http://www.sap.com/abapxml/classes/global, or
+    " .../class-pool/<pool> for a local class). Every such element must name
+    " an S-RTTI class. Read in upper case and stricter than XML where unsure
+    " - a refused document is a lost history entry, an accepted one would
+    " create objects of the writer's choice
+    CONSTANTS lc_class_ns TYPE string VALUE `HTTP://WWW.SAP.COM/ABAPXML/CLASSES/`.
+    DATA lt_decl     TYPE match_result_tab.
+    DATA lt_tag      TYPE match_result_tab.
+    DATA lt_prefix   TYPE string_table.
+    DATA ls_sub_pfx  TYPE submatch_result.
+    DATA ls_sub_val  TYPE submatch_result.
+    DATA lv_value    TYPE string.
+    DATA lv_prefix   TYPE string.
+    DATA lv_allowed  TYPE string.
+    DATA lv_offset   TYPE i.
+    DATA lv_ok       TYPE abap_bool.
+
+    DATA(lv_xml) = to_upper( val ).
+    DATA(lv_len) = strlen( lv_xml ).
+
+    " a DTD can declare namespaces and entities the scan below does not see
+    IF lv_xml CS `<!DOCTYPE` OR lv_xml CS `<!ENTITY`.
+      RETURN.
+    ENDIF.
+
+    " the class name prefixes S-RTTI writes: this repository's own copy
+    " (src/abap/00, z2ui5_cl_sql_srt_type, ..., vendored from
+    " abap-util/mirror-srtti) - by type, so a namespace rename carries it,
+    " and the name without TYPE is the prefix - and the original project
+    DATA lo_srtti TYPE REF TO z2ui5_cl_sql_srt_type.
+    DATA(lo_srtti_ref) = CAST cl_abap_refdescr( cl_abap_typedescr=>describe_by_data( lo_srtti ) ).
+    DATA(lv_core_class) = lo_srtti_ref->get_referenced_type( )->get_relative_name( ).
+    DATA(lt_allowed) = VALUE string_table(
+        ( substring( val = lv_core_class
+                     len = strlen( lv_core_class ) - strlen( `TYPE` ) ) )
+        ( `ZCL_SRTTI_` ) ).
+
+    " every namespace declaration, xmlns="..." or xmlns:p="..."
+    FIND ALL OCCURRENCES OF REGEX `XMLNS(:[^\s=/>]*)?\s*=\s*("[^"]*"|'[^']*')`
+         IN lv_xml RESULTS lt_decl.
+    LOOP AT lt_decl INTO DATA(ls_decl).
+      CLEAR: ls_sub_pfx, ls_sub_val.
+      READ TABLE ls_decl-submatches INDEX 1 INTO ls_sub_pfx.
+      READ TABLE ls_decl-submatches INDEX 2 INTO ls_sub_val.
+      lv_value = condense( substring( val = lv_xml
+                                      off = ls_sub_val-offset + 1
+                                      len = ls_sub_val-length - 2 ) ).
+      " a character reference could spell a class namespace unseen
+      IF lv_value CS `&`.
+        RETURN.
+      ENDIF.
+      IF find( val = lv_value sub = lc_class_ns ) <> 0.
+        CONTINUE.
+      ENDIF.
+      " S-RTTI never makes a class namespace the default one
+      IF ls_sub_pfx-offset < 0 OR ls_sub_pfx-length <= 1.
+        RETURN.
+      ENDIF.
+      INSERT substring( val = lv_xml
+                        off = ls_sub_pfx-offset + 1
+                        len = ls_sub_pfx-length - 1 ) INTO TABLE lt_prefix.
+    ENDLOOP.
+
+    " every element in one of those namespaces names an S-RTTI class
+    LOOP AT lt_prefix INTO lv_prefix.
+      CLEAR lt_tag.
+      FIND ALL OCCURRENCES OF |<{ lv_prefix }:| IN lv_xml RESULTS lt_tag.
+      LOOP AT lt_tag INTO DATA(ls_tag).
+        lv_offset = ls_tag-offset + ls_tag-length.
+        lv_ok = abap_false.
+        LOOP AT lt_allowed INTO lv_allowed.
+          IF lv_offset + strlen( lv_allowed ) <= lv_len
+              AND substring( val = lv_xml off = lv_offset len = strlen( lv_allowed ) ) = lv_allowed.
+            lv_ok = abap_true.
+            EXIT.
+          ENDIF.
+        ENDLOOP.
+        IF lv_ok = abap_false.
+          RETURN.
+        ENDIF.
+      ENDLOOP.
+    ENDLOOP.
+
+    result = abap_true.
+
+  ENDMETHOD.
+
 ENDCLASS.

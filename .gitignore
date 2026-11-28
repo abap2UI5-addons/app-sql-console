@@ -20,6 +20,4 @@ build/
 .deps/
 .ci-template/
 /popups/
-/customcontrols/
 .github/abaplint/popups/
-.github/abaplint/customcontrols/

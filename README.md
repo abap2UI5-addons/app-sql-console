@@ -5,7 +5,6 @@
 [![abap2UI5](https://img.shields.io/badge/requires-abap2UI5-blue)](https://github.com/abap2UI5/abap2UI5)
 [![layout-management](https://img.shields.io/badge/requires-layout--management-blue)](https://github.com/abap2UI5-addons/layout-management)
 [![popups](https://img.shields.io/badge/requires-popups-blue)](https://github.com/abap2UI5-addons/popups)
-[![custom-controls](https://img.shields.io/badge/requires-custom--controls-blue)](https://github.com/abap2UI5-addons/custom-controls)
 [![License](https://img.shields.io/github/license/abap2UI5-addons/sql-console)](LICENSE)
 <br>
 [![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/sql-console/ci.yaml?branch=main&label=CI)](https://github.com/abap2UI5-addons/sql-console/actions/workflows/ci.yaml)
@@ -50,14 +49,12 @@ before you use it beyond a development system.
   7.50 or higher. The native SQL console (`src/native`, ADBC) needs Standard
   ABAP; on ABAP Cloud, use the Open SQL console (`src/abap`).
 - NetWeaver 7.02 - 7.40: the branch `702`, downported automatically from
-  `main` on every push, with the Open SQL console only (no `src/native`) - pull abap2UI5, layout-management, popups and custom-controls from their `702` branches as well
+  `main` on every push, with the Open SQL console only (no `src/native`) - pull abap2UI5, layout-management and popups from their `702` branches as well
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5-addons/layout-management](https://github.com/abap2UI5-addons/layout-management) -
   needed by popups, whose value help and search help popups fail activation
   without it
 - [abap2UI5-addons/popups](https://github.com/abap2UI5-addons/popups)
-- [abap2UI5-addons/custom-controls](https://github.com/abap2UI5-addons/custom-controls) -
-  the spreadsheet export (`z2ui5_cl_cci_spreadsheet`)
 
 **Renamed (2026-11).** The classes follow the abap2UI5 naming now: `z2ui5_sql_cl_*` is `z2ui5_cl_sql_*`, `z2ui5_sql_cx_error` is `z2ui5_cx_sql_error`, `zcl_2ui5_native_sql_console(_st)` is `z2ui5_cl_sql_native_console(_st)` and `zcl_`/`zif_association_processor` is `z2ui5_cl_`/`z2ui5_if_sql_assoc_processor`. After the pull abapGit lists the old classes as deleted in the repository: delete them, and update `?app_start=` links.
 
@@ -78,8 +75,7 @@ COMMIT WORK.
 1. [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 2. [abap2UI5-addons/layout-management](https://github.com/abap2UI5-addons/layout-management)
 3. [abap2UI5-addons/popups](https://github.com/abap2UI5-addons/popups)
-4. [abap2UI5-addons/custom-controls](https://github.com/abap2UI5-addons/custom-controls)
-5. this repository - branch `main`, or `702` on NetWeaver 7.02 - 7.40
+4. this repository - branch `main`, or `702` on NetWeaver 7.02 - 7.40
 
 **Start** - like any abap2UI5 app:
 
@@ -112,7 +108,7 @@ expressions in the statement are mapped to joins (`z2ui5_cl_sql_assoc_processor`
 ## Features
 
 * Execute SQL commands
-* Data preview with search, range filter and spreadsheet export
+* Data preview with search, range filter and .xlsx export (written in the backend, no browser add-on)
 * Save query history
 
 ## Security
