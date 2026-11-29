@@ -1,3 +1,6 @@
 {
-  "abap2UI5-addons/ui-kit": { "branch": "main", "sha": "8c00f7072a3a751d68a77ec50718df14d0f128a5" }
+  "abap2UI5-addons/ui-kit": {
+    "branch": "main",
+    "sha": "b7c0de6da4f802be47f856fe7e6db70bed6e0675"
+  }
 }
