@@ -19,10 +19,10 @@
       "files": "/src/**/*.*"
     },
     {
-      // ui-kit: the popups and the utilities (its downported 702 branch)
+      // ui-kit: the popups and the utilities (its main is 7.02 code)
       "url": "https://github.com/abap2UI5-addons/ui-kit",
-      "branch": "702",
-      "folder": "/ui-kit-702",
+      "branch": "main",
+      "folder": "/ui-kit",
       "files": "/src/**/*.*"
     }
   ],
