@@ -53,7 +53,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE ty_s_result
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS normalize
       IMPORTING
@@ -68,7 +68,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE ty_t_clauses
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS get_sources
       IMPORTING
@@ -113,7 +113,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE ty_s_clauses
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS get_items
       IMPORTING
@@ -127,7 +127,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE ty_s_target
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS resolve_field
       IMPORTING
@@ -138,7 +138,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         ev_table  TYPE string
         ev_field  TYPE string
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS get_struct_by_name
       IMPORTING
@@ -146,7 +146,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE REF TO cl_abap_structdescr
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS append_field
       IMPORTING
@@ -215,7 +215,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE ty_t_order
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
     "! Sorts by every column of the order in turn - a SORT BY (otab) the
     "! transpiled runtime does not know, one stable sort per column instead
@@ -239,7 +239,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       CHANGING
         ct_data     TYPE STANDARD TABLE
       RAISING
-        z2ui5_cx_uik_util_error.
+        z2ui5_cx_utk_util_error.
 
 ENDCLASS.
 
@@ -269,7 +269,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
     IF lv_last > 1.
       DATA(lv_before_last) = lv_last - 1.
       LOOP AT lt_clauses REFERENCE INTO lr_clauses TO lv_before_last WHERE order_by IS NOT INITIAL.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = `SQL_PARSER_ERROR - the ORDER BY of a UNION belongs after its last SELECT`.
       ENDLOOP.
@@ -414,7 +414,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
       lv_rows = shift_left( val = lv_rows
                             sub = `0` ).
       IF strlen( lv_rows ) > 9.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = |SQL_PARSER_ERROR - UP TO { lv_rows } ROWS is too large|.
       ENDIF.
@@ -451,7 +451,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
 
     FIND FIRST OCCURRENCE OF `SELECT ` IN lv_mask IGNORING CASE MATCH OFFSET DATA(lv_select_offset).
     IF sy-subrc <> 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - no SELECT found in query`.
     ENDIF.
@@ -459,7 +459,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
     FIND FIRST OCCURRENCE OF ` FROM ` IN SECTION OFFSET lv_select_offset OF lv_mask
          IGNORING CASE MATCH OFFSET DATA(lv_from_offset).
     IF sy-subrc <> 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - no FROM found in query`.
     ENDIF.
@@ -467,7 +467,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
     DATA(lv_select_start) = lv_select_offset + 7.
     DATA(lv_length) = lv_from_offset - lv_select_start.
     IF lv_length <= 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - empty select list`.
     ENDIF.
@@ -701,7 +701,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
 
     DATA(lt_source) = get_sources( is_clauses-from ).
     IF lt_source IS INITIAL.
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - no data source found in FROM clause`.
     ENDIF.
@@ -805,7 +805,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
     ENDLOOP.
 
     IF lt_comp IS INITIAL.
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - empty select list`.
     ENDIF.
@@ -816,7 +816,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
                                                      p_table_kind = cl_abap_tabledescr=>tablekind_std
                                                      p_unique     = abap_false ).
       CATCH cx_root INTO DATA(lx_error).
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = lx_error.
     ENDTRY.
@@ -854,7 +854,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
 
-    RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+    RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
       EXPORTING
         val = |SQL_PARSER_ERROR - field { val } not found in FROM clause|.
 
@@ -869,7 +869,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
                                          EXCEPTIONS type_not_found = 1
                                                     OTHERS         = 2 ).
     IF sy-subrc <> 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = |SQL_PARSER_ERROR - table { val } not found|.
     ENDIF.
@@ -877,7 +877,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
     TRY.
         result = CAST cl_abap_structdescr( lo_descr ).
       CATCH cx_sy_move_cast_error.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = |SQL_PARSER_ERROR - { val } is not a structured data source|.
     ENDTRY.
@@ -1044,7 +1044,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
       ENDIF.
 
       IF lv_token = `PRIMARY` OR lv_token = `KEY`.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = `SQL_PARSER_ERROR - ORDER BY PRIMARY KEY is not supported after a UNION, name the columns`.
       ENDIF.
@@ -1057,7 +1057,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
       ENDIF.
       READ TABLE it_fieldlist INTO DATA(ls_field) WITH KEY ref_field = lv_name.
       IF sy-subrc <> 0.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = |SQL_PARSER_ERROR - ORDER BY { lv_token } is no column of the UNION result|.
       ENDIF.
@@ -1112,7 +1112,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
           INTO TABLE @ct_data
           UP TO @is_clauses-rows ROWS.
       CATCH cx_root INTO DATA(lx_error).
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = lx_error.
     ENDTRY.

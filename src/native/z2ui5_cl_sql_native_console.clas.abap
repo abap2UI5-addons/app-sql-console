@@ -76,7 +76,7 @@ class z2ui5_cl_sql_native_console implementation.
 
       t->undo( ).
 
-      me->a_ui5_client->nav_app_call( z2ui5_cl_uik_pop_error=>factory( e ) ).
+      me->a_ui5_client->nav_app_call( z2ui5_cl_utk_pop_error=>factory( e ) ).
 
     endtry.
 
