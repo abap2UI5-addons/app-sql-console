@@ -21,8 +21,8 @@
     {
       // ui-toolkit: the popups and the utilities. No url: its main is v750
       // code, so .github/scripts/check-702.sh downports the commit
-      // .github/deps.json pins into build/702/.github/abaplint/ui-toolkit (beside this config)
-      "folder": "/ui-toolkit",
+      // .github/deps.json pins into build/702/.github/abaplint/ui-toolkit-702 (beside this config)
+      "folder": "/ui-toolkit-702",
       "files": "/src/**/*.*"
     }
   ],

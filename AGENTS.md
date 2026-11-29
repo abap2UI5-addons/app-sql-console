@@ -128,7 +128,7 @@ ui-toolkit is resolved at the commit `.github/deps.json` pins, in CI and in
 checks its `main` tip. A local `npm run check` clones its `main`. ui-toolkit's
 `main` is v750 code, read by `abaplint.jsonc` and the ABAP Cloud config. The
 7.02 gate (`.github/scripts/check-702.sh`) clones the pinned commit into
-`build/702/.github/abaplint/ui-toolkit`, downports it with ui-toolkit's own
+`build/702/.github/abaplint/ui-toolkit-702`, downports it with ui-toolkit's own
 `abap_702.jsonc`, and `abap_702.jsonc` reads it as a local dependency (no
 `url`); the published branch `702` has no such copy, so `npm run
 auto_downport` points its `abaplint.jsonc` at ui-toolkit's branch `702`
