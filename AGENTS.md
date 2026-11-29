@@ -125,7 +125,8 @@ The other workflows:
 
 ui-kit is resolved at the commit `.github/deps.json` pins, in CI and in
 `npm run unit`; `bump-deps` moves the pin monthly, and the weekly `ci` run
-checks its `main` tip. A local `npm run check` clones its `main`. The 702
-config gives ui-kit's `702` branch a folder of its own (`/ui-kit-702`).
+checks its `main` tip. A local `npm run check` clones its `main`. ui-kit's
+`main` is 7.02 code, so the 702 config reads it as well; the ABAP Cloud config
+reads its branch `cloud` (folder `/ui-kit-cloud`), built from `main`.
 
 All `.abap`/`.xml`/config files are LF-only (`.gitattributes` enforces it).

@@ -21,4 +21,4 @@ build/
 .ci-template/
 /ui-kit/
 .github/abaplint/ui-kit/
-.github/abaplint/ui-kit-702/
+.github/abaplint/ui-kit-cloud/

@@ -48,10 +48,12 @@ before you use it beyond a development system.
   7.50 or higher. The native SQL console (`src/native`, ADBC) needs Standard
   ABAP; on ABAP Cloud, use the Open SQL console (`src/abap`).
 - NetWeaver 7.02 - 7.40: the branch `702`, downported automatically from
-  `main` on every push, with the Open SQL console only (no `src/native`) - pull abap2UI5 and ui-kit from their `702` branches as well
+  `main` on every push, with the Open SQL console only (no `src/native`) - pull abap2UI5 from its `702` branch as well
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit) - the
-  popups and the utilities (context, .xlsx export, the history store)
+  popups and the utilities (context, .xlsx export, the history store). Its
+  `main` is 7.02 code and serves every release; on ABAP Cloud pull its
+  branch `cloud`
 
 **Switched to ui-kit (2026-11).** The console needs layout-management and
 popups no more, and keeps no utility copies of its own: popups and utilities
