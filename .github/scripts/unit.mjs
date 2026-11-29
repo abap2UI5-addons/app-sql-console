@@ -51,11 +51,11 @@ const CONFIG = {
     { name: "ui-kit", url: "https://github.com/abap2UI5-addons/ui-toolkit", ref: "main" },
   ],
   // copied into <abap2UI5>/src/<into>/: entries relative to <from>/src
-  // src/native is left out: its ADT data-preview classes are on-premise
+  // src/02 is left out: its ADT data-preview classes are on-premise
   // only and do not pass the downport of the abap2UI5 tree
   packages: [
     { into: "zz_ui_kit", from: path.join(WORK, "ui-kit"), entries: ["."] },
-    { into: "zz_sql_console", from: ROOT, entries: ["package.devc.xml",  "abap"] },
+    { into: "zz_sql_console", from: ROOT, entries: ["package.devc.xml",  "01"] },
   ],
 };
 

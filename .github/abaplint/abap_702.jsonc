@@ -2,8 +2,8 @@
   "global": {
     "files": "/../../src/**/*.*",
     // the native console reads CDS associations through DDIC APIs that 7.02
-    // does not have - auto_downport removes src/native from the 702 branch
-    "exclude": ["/src/native/"]
+    // does not have - auto_downport removes src/02 from the 702 branch
+    "exclude": ["/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"]
   },
   "dependencies": [
     {

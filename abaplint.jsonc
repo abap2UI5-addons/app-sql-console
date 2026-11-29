@@ -55,7 +55,7 @@
     "whitespace_end": true,
     "xml_consistency": true,
     // the rest of abap2UI5's rule set (abaplint.jsonc of abap2UI5/abap2UI5),
-    // with its settings; where a rule excludes /src/native/, its findings sit
+    // with its settings; where a rule excludes /src/02/, its findings sit
     // only in that ZTOAD-derived package, which keeps its own style
     "7bit_ascii": true,
     "add_test_attributes": true,
@@ -71,7 +71,7 @@
     "cds_parser_error": true,
     "chain_mainly_declarations": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "definitions": true,
@@ -90,7 +90,7 @@
     "check_abstract": true,
     "check_comments": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "allowEndOfLine": false,
@@ -118,7 +118,7 @@
     },
     "db_operation_in_loop": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error"
     },
@@ -127,7 +127,7 @@
     "easy_to_find_messages": true,
     "else_after_all_returns": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error"
     },
@@ -148,7 +148,7 @@
     },
     "exit_or_check": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "allowExit": false,
@@ -157,7 +157,7 @@
     "expand_macros": true,
     "exporting": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error"
     },
@@ -228,7 +228,7 @@
         "^abap_boolean$"
       ],
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ]
     },
     "form_tables_obsolete": true,
@@ -249,7 +249,7 @@
     "identical_move": true,
     "if_in_if": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error"
     },
@@ -269,7 +269,7 @@
     "main_file_contents": true,
     "many_parentheses": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error"
     },
@@ -291,7 +291,7 @@
     },
     "newline_between_methods": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "count": 3,
@@ -299,7 +299,7 @@
     },
     "no_aliases": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "ignorePrivate": false
@@ -317,7 +317,7 @@
     "parser_missing_space": true,
     "pragma_style": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "style": "upper"
@@ -329,14 +329,14 @@
     "prefer_raise_exception_new": true,
     "prefer_returning_to_exporting": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error"
     },
     "prefer_xsdbool": true,
     "preferred_compare_operator": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "badOperators": [
@@ -353,7 +353,7 @@
     "prefix_is_current_class": {
       "severity": "Warning",
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ]
     },
     "reduce_procedural_code": true,
@@ -392,7 +392,7 @@
     "static_call_via_instance": {
       "allowInTestclassIncludes": false,
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ]
     },
     "strict_sql": true,
@@ -405,7 +405,7 @@
     "uncaught_exception": true,
     "unnecessary_chaining": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "maxIssuesPerFile": 10,
@@ -415,7 +415,7 @@
     "unnecessary_pragma": true,
     "unnecessary_return": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error",
       "allowEmpty": false
@@ -431,7 +431,7 @@
     "use_message_class": true,
     "use_new": {
       "exclude": [
-        "/src/native/"
+        "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
       ],
       "severity": "Error"
     },
