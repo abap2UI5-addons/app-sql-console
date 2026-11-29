@@ -15,8 +15,8 @@ documentation must be in English.
 
 | Package | Content |
 |---|---|
-| `src/abap/` | The app (`z2ui5_cl_sql_*`), Open-SQL query path — Standard ABAP and ABAP Cloud |
-| `src/native/` | Native-SQL/ADBC path (`z2ui5_cl_sql_native_*`, `z2ui5_cl_sql_assoc_processor`), derived from [ZTOAD](https://github.com/marianfoo/ztoad) — Standard ABAP only |
+| `src/01/` | The app (`z2ui5_cl_sql_*`), Open-SQL query path — Standard ABAP and ABAP Cloud |
+| `src/02/` | Native-SQL/ADBC path (`z2ui5_cl_sql_native_*`, `z2ui5_cl_sql_assoc_processor`), derived from [ZTOAD](https://github.com/marianfoo/ztoad) — Standard ABAP only |
 
 ## Utilities and popups: from ui-toolkit
 
@@ -79,10 +79,10 @@ exception; a new reader of stored documents must go through the same parse.
 Follows the abap2UI5 core conventions (see its
 [AGENTS.md](https://github.com/abap2UI5/abap2UI5/blob/main/AGENTS.md)): Clean
 ABAP with backtick string literals and string templates (`|…{ }…|`). The
-`src/native/` classes are ZTOAD-derived and keep their own style
+`src/02/` classes are ZTOAD-derived and keep their own style
 (`errorNamespace` in `abaplint.jsonc` is loosened for them, with
 `check_syntax` excludes for their test doubles; the namespace rename leaves
-`src/native/` out - package.json `config.renameSkip`).
+`src/02/` out - package.json `config.renameSkip`).
 
 ## Validation
 
@@ -95,32 +95,32 @@ one job per check:
 
 * abaplint against Standard ABAP (`abaplint.jsonc`)
 * abaplint against ABAP Cloud (`.github/abaplint/abap_cloud.jsonc`).
-  `src/native/` is excluded there because it is Standard ABAP only by design:
+  `src/02/` is excluded there because it is Standard ABAP only by design:
   ABAP Cloud forbids EXEC SQL and does not release ADBC or the DDIC/ADT
-  internals the package reads. `src/abap/` must stay ABAP-Cloud-clean.
+  internals the package reads. `src/01/` must stay ABAP-Cloud-clean.
 * `abap2ui5lint` — the abap2UI5-linter over the app classes and their views
   (`abap2ui5lint.jsonc`)
 * `npm run check:702` — the 7.02 gate of a pull request:
   `.github/scripts/check-702.sh` downports a scratch copy of `src/` in
   `build/702` and lints it with `.github/abaplint/abap_702.jsonc`, which
-  leaves `src/native/` out as the `702` branch does (`src/` itself is never
+  leaves `src/02/` out as the `702` branch does (`src/` itself is never
   rewritten)
-* `unit` — the ABAP Unit tests on abap2UI5's transpiled Node runtime, the way abap2UI5 tests itself: `npm run unit` (`.github/scripts/unit.mjs`) copies the packages into a checkout of the pinned abap2UI5 release (ui-toolkit beside it; `src/native` stays out - its ADT classes are on-premise only), downports, transpiles and runs the tests of this repository's classes
+* `unit` — the ABAP Unit tests on abap2UI5's transpiled Node runtime, the way abap2UI5 tests itself: `npm run unit` (`.github/scripts/unit.mjs`) copies the packages into a checkout of the pinned abap2UI5 release (ui-toolkit beside it; `src/02` stays out - its ADT classes are on-premise only), downports, transpiles and runs the tests of this repository's classes
 * `rename` — namespace-rename check (`.github/abaplint/rename.json`,
   against the 9-character placeholder `zabap2ui5`). It resolves types like
-  `abaplint.jsonc` and lints `src/native/` too, but leaves that package out of
+  `abaplint.jsonc` and lints `src/02/` too, but leaves that package out of
   the renamed output: `z2ui5_cl_sql_native_console_st` is already at the
   30-character class limit, so it cannot take a longer namespace
 
 The other workflows:
 
 * `build-rename` — manual workflow that pushes a namespace-renamed branch
-  `rename_<name>` for a parallel install; the branch carries `src/abap/` only.
+  `rename_<name>` for a parallel install; the branch carries `src/01/` only.
   This repository's own: the template's runs `rename.mjs`, which this
   repository does not have
 * `ci-702` — writes the downported `702` branch on every push to `main`
   (`npm run auto_downport`: `npm run check:702`, then the downported copy) and
-  lints it. The branch carries `src/abap/` only: the native code uses APIs
+  lints it. The branch carries `src/01/` only: the native code uses APIs
   unavailable at 7.02. Never commit to `702` by hand.
 
 ui-toolkit is resolved at the commit `.github/deps.json` pins, in CI and in
@@ -128,7 +128,7 @@ ui-toolkit is resolved at the commit `.github/deps.json` pins, in CI and in
 checks its `main` tip. A local `npm run check` clones its `main`. ui-toolkit's
 `main` is v750 code, read by `abaplint.jsonc` and the ABAP Cloud config. The
 7.02 gate (`.github/scripts/check-702.sh`) clones the pinned commit into
-`build/702/.github/abaplint/ui-toolkit`, downports it with ui-toolkit's own
+`build/702/.github/abaplint/ui-toolkit-702`, downports it with ui-toolkit's own
 `abap_702.jsonc`, and `abap_702.jsonc` reads it as a local dependency (no
 `url`); the published branch `702` has no such copy, so `npm run
 auto_downport` points its `abaplint.jsonc` at ui-toolkit's branch `702`

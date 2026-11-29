@@ -2,8 +2,8 @@
   "global": {
     "files": "/../../src/**/*.*",
     // the native console reads CDS associations through DDIC APIs that 7.02
-    // does not have - auto_downport removes src/native from the 702 branch
-    "exclude": ["/src/native/"]
+    // does not have - auto_downport removes src/02 from the 702 branch
+    "exclude": ["/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"]
   },
   "dependencies": [
     {
@@ -21,8 +21,8 @@
     {
       // ui-toolkit: the popups and the utilities. No url: its main is v750
       // code, so .github/scripts/check-702.sh downports the commit
-      // .github/deps.json pins into build/702/.github/abaplint/ui-toolkit (beside this config)
-      "folder": "/ui-toolkit",
+      // .github/deps.json pins into build/702/.github/abaplint/ui-toolkit-702 (beside this config)
+      "folder": "/ui-toolkit-702",
       "files": "/src/**/*.*"
     }
   ],

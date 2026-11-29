@@ -31,9 +31,9 @@ the system, as an abap2UI5 app.
 Good for:
 
 - **ABAP developers** who want to check data without starting Eclipse or SAP GUI.
-- **ABAP Cloud systems** - the Open SQL console (`src/abap`) uses released
+- **ABAP Cloud systems** - the Open SQL console (`src/01`) uses released
   APIs only and passes the ABAP Cloud check of CI.
-- **Native SQL on Standard ABAP** - the native console (`src/native`) runs the
+- **Native SQL on Standard ABAP** - the native console (`src/02`) runs the
   statement through ADBC.
 
 It is a developer tool, not an end-user app - read [Security](#security)
@@ -45,10 +45,10 @@ before you use it beyond a development system.
 
 - ABAP Cloud (S/4 Public Cloud, BTP ABAP Environment, S/4 Private Cloud or
   On-Premise with ABAP for Cloud) or Standard ABAP on SAP NetWeaver AS ABAP
-  7.50 or higher. The native SQL console (`src/native`, ADBC) needs Standard
-  ABAP; on ABAP Cloud, use the Open SQL console (`src/abap`).
+  7.50 or higher. The native SQL console (`src/02`, ADBC) needs Standard
+  ABAP; on ABAP Cloud, use the Open SQL console (`src/01`).
 - NetWeaver 7.02 - 7.40: the branch `702`, downported automatically from
-  `main` on every push, with the Open SQL console only (no `src/native`) - pull abap2UI5 and ui-toolkit from their `702` branches as well
+  `main` on every push, with the Open SQL console only (no `src/02`) - pull abap2UI5 and ui-toolkit from their `702` branches as well
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5-addons/ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit) - the
   popups and the utilities (context, .xlsx export, the history store). Pull
@@ -93,7 +93,7 @@ COMMIT WORK.
 
 ## Usage
 
-**ABAP SQL Console** (`z2ui5_cl_sql_app_01`, package `src/abap`)
+**ABAP SQL Console** (`z2ui5_cl_sql_app_01`, package `src/01`)
 
 1. Type an ABAP SQL query into the editor - it starts with `Select * from T100`.
 2. Set **Max Rows** (default 500) and press **Run**.
@@ -104,7 +104,7 @@ COMMIT WORK.
    entries are kept. Select an entry to load the query and its result again,
    or clear the history.
 
-**Native SQL Console** (`z2ui5_cl_sql_native_console`, package `src/native`)
+**Native SQL Console** (`z2ui5_cl_sql_native_console`, package `src/02`)
 
 The same idea for native SQL: the statement runs through ADBC, with a
 **Fallback Limit** (default 100) added when the statement has no limit of its

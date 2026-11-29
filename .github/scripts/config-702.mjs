@@ -9,8 +9,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const file = process.argv[2] ?? "abaplint.jsonc";
 const text = readFileSync(file, "utf8");
-const local = /"folder":\s*"\/ui-toolkit",/;
+const local = /"folder":\s*"\/ui-toolkit-702",/;
 if (!local.test(text)) throw new Error(`${file}: no local ui-toolkit dependency`);
 writeFileSync(file, text.replace(local,
-  '"url": "https://github.com/abap2UI5-addons/ui-toolkit",\n      "branch": "702",\n      "folder": "/ui-toolkit",'));
+  '"url": "https://github.com/abap2UI5-addons/ui-toolkit",\n      "branch": "702",\n      "folder": "/ui-toolkit-702",'));
 console.log(`config-702: ${file} reads ui-toolkit's branch 702`);
