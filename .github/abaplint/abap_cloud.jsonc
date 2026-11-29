@@ -23,10 +23,11 @@
       "files": "/src/0[0-2]/**/*.*"
     },
     {
-      // ui-kit: the popups and the utilities (context, xlsx, the key/value store) - its branch cloud, built from main for ABAP Cloud
-      "url": "https://github.com/abap2UI5-addons/ui-kit",
-      "branch": "cloud",
-      "folder": "/ui-kit-cloud",
+      // ui-toolkit: the popups and the utilities (context, xlsx, the key/value
+      // store) - its main serves ABAP Cloud
+      "url": "https://github.com/abap2UI5-addons/ui-toolkit",
+      "branch": "main",
+      "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }
   ],

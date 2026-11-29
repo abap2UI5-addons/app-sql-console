@@ -14,8 +14,7 @@
     "syfixes": "find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +",
     "strip_trailing_ws": "find src -type f -name '*.abap' -exec sed -i 's/[[:space:]]\\+$//' {} +",
     "abaplintpathfix": "sed -i 's|\"/\\.\\./\\.\\./src/|\"/src/|g' abaplint.jsonc",
-    "downport": "abaplint --fix .github/abaplint/abap_702.jsonc && npm run syfixes",
-    "auto_downport": "rm -rf src/native && (abaplint --fix .github/abaplint/abap_702.jsonc || true) && npm run syfixes && npm run strip_trailing_ws && abaplint .github/abaplint/abap_702.jsonc && cp -f .github/abaplint/abap_702.jsonc abaplint.jsonc && npm run abaplintpathfix",
+    "auto_downport": "npm run check:702 && rm -rf src && cp -r build/702/src src && rm -rf src/native && npm run syfixes && npm run strip_trailing_ws && cp -f .github/abaplint/abap_702.jsonc abaplint.jsonc && npm run abaplintpathfix && node .github/scripts/config-702.mjs abaplint.jsonc && abaplint abaplint.jsonc",
     "unit": "node .github/scripts/unit.mjs",
     "site": "npm run build --prefix site",
     "site:dev": "npm run dev --prefix site"

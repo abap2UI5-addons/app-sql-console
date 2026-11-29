@@ -33,7 +33,7 @@ sql-console is an abap2UI5 app that runs an SQL query entered in the browser and
 ## Requirements
 
 - abap2UI5
-- abap2UI5-addons/ui-kit (popups and utilities)
+- abap2UI5-addons/ui-toolkit (popups and utilities)
 - ABAP Cloud or Standard ABAP on NetWeaver 7.50 or higher
 - NetWeaver 7.02 - 7.40: the downported branch 702, with the Open SQL console only
 - Native SQL console (ADBC) needs Standard ABAP; on ABAP Cloud use the Open SQL console
@@ -42,7 +42,7 @@ sql-console is an abap2UI5 app that runs an SQL query entered in the browser and
 
 With [abapGit](https://abapgit.org), from [the repository](https://github.com/abap2UI5-addons/sql-console):
 
-- Install with abapGit in this order: 1. abap2UI5, 2. ui-kit, 3. this repository (branch main, or 702 on NetWeaver 7.02 - 7.40)
+- Install with abapGit in this order: 1. abap2UI5, 2. ui-toolkit, 3. this repository (branch main, or 702 on NetWeaver 7.02 - 7.40)
 - Start with ?app_start=z2ui5_cl_sql_app_01 (Open SQL) or ?app_start=z2ui5_cl_sql_native_console (native, Standard ABAP only)
 - Add your own authorization checks before using it beyond a development system
 
@@ -56,7 +56,7 @@ The [Guide](/guide) has every step.
 
 ## Links
 
-- [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit)
+- [abap2UI5-addons/ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit)
 - [ZTOAD (query translation credits)](https://github.com/marianfoo/ztoad)
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [The repository](https://github.com/abap2UI5-addons/sql-console) - issues and pull requests welcome

@@ -237,7 +237,7 @@ class user_approval definition
 
   protected section.
 
-    data a_confirmation_popup type ref to z2ui5_cl_uik_pop_confirm.
+    data a_confirmation_popup type ref to z2ui5_cl_utk_pop_confirm.
 
 endclass.
 interface popup_dialog.
@@ -259,7 +259,7 @@ class error_acknowledged_interaction definition
 
   protected section.
 
-    data a_downcasted_ref type ref to z2ui5_cl_uik_pop_error ##NEEDED. "as a safeguard that we are actually handling the intended popup
+    data a_downcasted_ref type ref to z2ui5_cl_utk_pop_error ##NEEDED. "as a safeguard that we are actually handling the intended popup
 
 endclass.
 class sql_statement definition
@@ -376,7 +376,7 @@ class history implementation.
       into @data(data).
 
     r_val = value #( base corresponding #( data )
-                     data = z2ui5_cl_uik_util_context=>xml_srtti_parse( z2ui5_cl_uik_util_context=>conv_get_string_by_xstring( data-serialized_results ) ) ).
+                     data = z2ui5_cl_utk_util_context=>xml_srtti_parse( z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( data-serialized_results ) ) ).
 
   endmethod.
   method insert_new.
@@ -394,7 +394,7 @@ class history implementation.
                                               created_at = utclong_current( )
                                               created_by = cl_abap_syst=>get_user_name( )
                                               rows_no = lines( <results> )
-                                              serialized_results = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( z2ui5_cl_uik_util_context=>xml_srtti_stringify( <results> ) ) ).
+                                              serialized_results = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( z2ui5_cl_utk_util_context=>xml_srtti_stringify( <results> ) ) ).
 
     insert into z2ui5_t_32
       values @new_entry.
@@ -627,7 +627,7 @@ class data_result_view implementation.
 
     if <data> is assigned.
 
-      data(fields) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( <data> ).
+      data(fields) = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_any( <data> ).
 
       data(table) = me->a_parser->ele( n = `Table` ns = `table`
                         )->a( n = `id` v = `previewTab`
@@ -761,8 +761,8 @@ class on_run implementation.
 
     state->results_pane = value #( base state->results_pane
                                    output_data = state->results_pane-db_data
-                                   filters = z2ui5_cl_uik_util_context=>filter_get_multi_by_data( <table> )
-                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_uik_util_context=>c_trim( lines( <table> ) ) }| ).
+                                   filters = z2ui5_cl_utk_util_context=>filter_get_multi_by_data( <table> )
+                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_utk_util_context=>c_trim( lines( <table> ) ) }| ).
 
     new data_result_view( i_state = state
                           i_ui5_client = i_ui5_client )->redraw( ).
@@ -818,7 +818,7 @@ class on_delete_history_items implementation.
 
       else.
 
-        i_ui5_client->nav_app_call( z2ui5_cl_uik_pop_confirm=>factory( conv #( 'Delete selected history entries from database?'(013) ) ) ).
+        i_ui5_client->nav_app_call( z2ui5_cl_utk_pop_confirm=>factory( conv #( 'Delete selected history entries from database?'(013) ) ) ).
 
         state->event_awaiting_response = me->event_name( ).
 
@@ -842,7 +842,7 @@ class on_load_history_item implementation.
     try.
         data(previous_result) = new history( )->get_rslt_data_for_current_user( state->history_pane-items[ key by_key
                                                                                                            id = exact #( i_ui5_client->get_event_arg( 1 ) ) ]-id ).
-      catch z2ui5_cx_uik_util_error into data(parse_error).
+      catch z2ui5_cx_utk_util_error into data(parse_error).
         i_ui5_client->message_box_display( text = parse_error->get_text( )
                                            type = `error` ).
         return.
@@ -853,8 +853,8 @@ class on_load_history_item implementation.
     state->results_pane = value #( base state->results_pane
                                    db_data = previous_result-data
                                    output_data = previous_result-data
-                                   filters = z2ui5_cl_uik_util_context=>filter_get_multi_by_data( <table> )
-                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_uik_util_context=>c_trim( lines( <table> ) ) }| ).
+                                   filters = z2ui5_cl_utk_util_context=>filter_get_multi_by_data( <table> )
+                                   title = |{ 'Number of Rows:'(010) } { z2ui5_cl_utk_util_context=>c_trim( lines( <table> ) ) }| ).
 
     new data_result_view( i_state = state
                           i_ui5_client = i_ui5_client )->redraw( ).
@@ -934,7 +934,7 @@ class error_acknowledged_interaction implementation.
   endmethod.
   method ui_interaction~id.
 
-    r_val = `\CLASS=Z2UI5_CL_UIK_POP_ERROR`.
+    r_val = `\CLASS=Z2UI5_CL_UTK_POP_ERROR`.
 
   endmethod.
 
@@ -985,7 +985,7 @@ class on_wide_filtering implementation.
 
       <filtered_data> = <db_data>.
 
-      z2ui5_cl_uik_util_context=>itab_filter_by_val( exporting val = state->results_pane-wide_filter_string
+      z2ui5_cl_utk_util_context=>itab_filter_by_val( exporting val = state->results_pane-wide_filter_string
                                          changing tab = <filtered_data> ).
 
       state->results_pane-output_data = state->results_pane-filtered_db_data.

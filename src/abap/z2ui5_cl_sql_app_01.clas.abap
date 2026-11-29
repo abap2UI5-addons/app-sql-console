@@ -22,7 +22,7 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
         cont_size      TYPE string,
         title          TYPE string,
         search_field   TYPE string,
-        t_filter       TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi,
+        t_filter       TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi,
         rtti_data      TYPE string,
         rtti_data_back TYPE string,
       END OF ty_s_preview.
@@ -31,7 +31,7 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
       BEGIN OF ms_draft,
         s_preview         TYPE ty_s_preview,
         sql_input         TYPE string,
-        sql_s_command     TYPE z2ui5_cl_uik_util_context=>ty_s_filter_multi,
+        sql_s_command     TYPE z2ui5_cl_utk_util_context=>ty_s_filter_multi,
         sql_max_rows      TYPE i,
         sql_cont_size     TYPE string,
         history_cont_size TYPE string,
@@ -67,7 +67,7 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
     METHODS preview_on_filter_clear.
     METHODS z2ui5_on_callback_pop_confirm
       IMPORTING
-        io_popup TYPE REF TO z2ui5_cl_uik_pop_confirm.
+        io_popup TYPE REF TO z2ui5_cl_utk_pop_confirm.
     METHODS history_on_load.
     METHODS history_db_save.
     "! Selects a new, empty row for the next run - every run is an entry of
@@ -141,20 +141,20 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     CLEAR ls_preview-tab.
     CLEAR ls_preview-tab_backup.
 
-    ls_preview-rtti_data = z2ui5_cl_uik_util_context=>xml_srtti_stringify( <tab> ).
+    ls_preview-rtti_data = z2ui5_cl_utk_util_context=>xml_srtti_stringify( <tab> ).
     IF <tab_back> IS ASSIGNED.
-      ls_preview-rtti_data_back = z2ui5_cl_uik_util_context=>xml_srtti_stringify( <tab_back> ).
+      ls_preview-rtti_data_back = z2ui5_cl_utk_util_context=>xml_srtti_stringify( <tab_back> ).
     ENDIF.
 
     " a run fills the new row history_new_entry selected; a search or a
     " filter updates the entry of the result it works on and keeps that
     " entry's query - the editor may hold an edited one that has not run
     IF lr_hist->s_db-uuid IS INITIAL.
-      lr_hist->s_db-uuid = z2ui5_cl_uik_util_context=>uuid_get_c32( ).
+      lr_hist->s_db-uuid = z2ui5_cl_utk_util_context=>uuid_get_c32( ).
       lr_hist->s_db-sql_command = ms_draft-sql_input.
       lr_hist->s_db-tabname = ms_draft-sql_s_command-name.
     ENDIF.
-    lr_hist->s_db-timestampl = z2ui5_cl_uik_util_context=>time_get_timestampl( ).
+    lr_hist->s_db-timestampl = z2ui5_cl_utk_util_context=>time_get_timestampl( ).
     lr_hist->s_db-counter = lines( <tab> ).
     z2ui5_cl_sql_history_api=>db_create( VALUE #(
         sql_command = lr_hist->s_db-sql_command
@@ -162,7 +162,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
         timestampl  = lr_hist->s_db-timestampl
         uuid        = lr_hist->s_db-uuid
         counter     = lr_hist->s_db-counter
-        result_data = z2ui5_cl_uik_util_context=>xml_srtti_stringify( ls_preview ) ) ).
+        result_data = z2ui5_cl_utk_util_context=>xml_srtti_stringify( ls_preview ) ) ).
 
     history_set_date_time( CHANGING cs_out = lr_hist->* ).
 
@@ -210,7 +210,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       client->message_box_display( `No history entries found. No action needed.` ).
       RETURN.
     ENDIF.
-    ms_control-callback_pop_history_clear = client->nav_app_call( z2ui5_cl_uik_pop_confirm=>factory( `Delete all history entries from database?` ) ).
+    ms_control-callback_pop_history_clear = client->nav_app_call( z2ui5_cl_utk_pop_confirm=>factory( `Delete all history entries from database?` ) ).
 
   ENDMETHOD.
 
@@ -238,7 +238,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       " the parse refuses a stored document that names a class other than
       " the S-RTTI ones - the entry is then not loaded
       TRY.
-          lr_preview = z2ui5_cl_uik_util_context=>xml_srtti_parse( ls_entry-result_data ).
+          lr_preview = z2ui5_cl_utk_util_context=>xml_srtti_parse( ls_entry-result_data ).
 
           FIELD-SYMBOLS <any> TYPE any.
           ASSIGN lr_preview->('title') TO <any>.
@@ -251,14 +251,14 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
           DATA lr_data TYPE REF TO data.
 
           ASSIGN lr_preview->('rtti_data') TO <any>.
-          lr_data = z2ui5_cl_uik_util_context=>xml_srtti_parse( <any> ).
-          ms_draft-s_preview-tab = z2ui5_cl_uik_util_context=>conv_copy_ref_data( lr_data ).
+          lr_data = z2ui5_cl_utk_util_context=>xml_srtti_parse( <any> ).
+          ms_draft-s_preview-tab = z2ui5_cl_utk_util_context=>conv_copy_ref_data( lr_data ).
 
           ASSIGN lr_preview->('rtti_data_back') TO <any>.
-          lr_data = z2ui5_cl_uik_util_context=>xml_srtti_parse( <any> ).
-          ms_draft-s_preview-tab_backup = z2ui5_cl_uik_util_context=>conv_copy_ref_data( lr_data ).
+          lr_data = z2ui5_cl_utk_util_context=>xml_srtti_parse( <any> ).
+          ms_draft-s_preview-tab_backup = z2ui5_cl_utk_util_context=>conv_copy_ref_data( lr_data ).
 
-        CATCH z2ui5_cx_uik_util_error INTO DATA(lx_parse).
+        CATCH z2ui5_cx_utk_util_error INTO DATA(lx_parse).
           CLEAR: ms_draft-s_preview-tab, ms_draft-s_preview-tab_backup.
           client->message_box_display( text = lx_parse->get_text( )
                                        type = `error` ).
@@ -328,7 +328,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
     IF ms_draft-s_preview-search_field IS NOT INITIAL.
 
-      z2ui5_cl_uik_util_context=>itab_filter_by_val(
+      z2ui5_cl_utk_util_context=>itab_filter_by_val(
         EXPORTING
           val = ms_draft-s_preview-search_field
         CHANGING
@@ -443,7 +443,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
           )->a( n = `icon` v = `sap-icon://excel-attachment`
           )->a( n = `type` v = `Emphasized` ).
 
-      DATA(lt_fields) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( <tab> ).
+      DATA(lt_fields) = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_any( <tab> ).
 
       DATA(lo_columns) = tab->ele( n = `columns` ns = `table` ).
       LOOP AT lt_fields INTO DATA(lv_field).
@@ -515,7 +515,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
     preview_view( ).
 
-    ms_draft-s_preview-t_filter = z2ui5_cl_uik_util_context=>filter_get_multi_by_data( <tab> ).
+    ms_draft-s_preview-t_filter = z2ui5_cl_utk_util_context=>filter_get_multi_by_data( <tab> ).
     ms_draft-s_preview-title = |Number of Rows: { lines( <tab2> ) }|.
 
     history_db_save( ).
@@ -528,7 +528,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     TRY.
         DATA(ls_result) = z2ui5_cl_sql_query=>run( query    = ms_draft-sql_input
                                                    max_rows = ms_draft-sql_max_rows ).
-      CATCH z2ui5_cx_uik_util_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         client->message_box_display( text = lx_error->get_text( )
                                      type = `error` ).
         RETURN.
@@ -588,7 +588,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
         z2ui5_on_event( ).
 
       CATCH cx_root INTO DATA(x).
-        client->nav_app_call( z2ui5_cl_uik_pop_error=>factory( x ) ).
+        client->nav_app_call( z2ui5_cl_utk_pop_error=>factory( x ) ).
     ENDTRY.
   ENDMETHOD.
 
@@ -596,14 +596,14 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
   METHOD z2ui5_on_callback.
 
     TRY.
-        DATA(lo_popup_confirm) = CAST z2ui5_cl_uik_pop_confirm( client->get_app( client->get( )-s_draft-id_prev_app ) ).
+        DATA(lo_popup_confirm) = CAST z2ui5_cl_utk_pop_confirm( client->get_app( client->get( )-s_draft-id_prev_app ) ).
         z2ui5_on_callback_pop_confirm( lo_popup_confirm ).
         RETURN.
       CATCH cx_root ##NO_HANDLER.
     ENDTRY.
 
     TRY.
-        DATA(lo_popup_range) = CAST z2ui5_cl_uik_pop_filter( client->get_app( client->get( )-s_draft-id_prev_app ) ).
+        DATA(lo_popup_range) = CAST z2ui5_cl_utk_pop_filter( client->get_app( client->get( )-s_draft-id_prev_app ) ).
         IF lo_popup_range->result( )-check_confirmed = abap_true.
           ms_draft-s_preview-t_filter = lo_popup_range->result( )-t_filter.
           preview_on_filter( ).
@@ -643,7 +643,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
         z2ui5_on_init_set_app( ).
 
       WHEN `PREVIEW_FILTER`.
-        client->nav_app_call( z2ui5_cl_uik_pop_filter=>factory( ms_draft-s_preview-t_filter ) ).
+        client->nav_app_call( z2ui5_cl_utk_pop_filter=>factory( ms_draft-s_preview-t_filter ) ).
 
       WHEN `PREVIEW_CLEAR_FILTER`.
         preview_on_filter_clear( ).

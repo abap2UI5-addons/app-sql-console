@@ -95,12 +95,12 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
     " parses only the small ones, a result is parsed when it is loaded
     DATA(ls_list) = val.
     CLEAR ls_list-result_data.
-    z2ui5_cl_uik_util_db=>save( uname        = val-uname
+    z2ui5_cl_utk_util_db=>save( uname        = val-uname
                             handle       = c_handle_history
                             handle2      = val-uuid
                             data         = ls_list
                             check_commit = abap_false ).
-    z2ui5_cl_uik_util_db=>save( uname        = val-uname
+    z2ui5_cl_utk_util_db=>save( uname        = val-uname
                             handle       = c_handle_history
                             handle2      = val-uuid
                             handle3      = c_handle3_result
@@ -117,7 +117,7 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
 
     DATA ls_entry TYPE ty_s_entry.
 
-    LOOP AT z2ui5_cl_uik_util_db=>load_multi_by_handle( uname   = val
+    LOOP AT z2ui5_cl_utk_util_db=>load_multi_by_handle( uname   = val
                                                     handle  = c_handle_history
                                                     handle3 = `` ) REFERENCE INTO DATA(lr_db).
 
@@ -130,9 +130,9 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
       " a row that no longer fits the entry type is left out - one broken
       " row must not hide the rest of the history
       TRY.
-          z2ui5_cl_uik_util_context=>xml_parse( EXPORTING xml = lr_db->data
+          z2ui5_cl_utk_util_context=>xml_parse( EXPORTING xml = lr_db->data
                                     IMPORTING any = ls_entry ).
-        CATCH z2ui5_cx_uik_util_error.
+        CATCH z2ui5_cx_utk_util_error.
           CONTINUE.
       ENDTRY.
       " db_create writes the user and the id into the entry as well - a row
@@ -151,10 +151,10 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
 
   METHOD db_delete.
 
-    LOOP AT z2ui5_cl_uik_util_db=>load_multi_by_handle( uname  = user
+    LOOP AT z2ui5_cl_utk_util_db=>load_multi_by_handle( uname  = user
                                                     handle = c_handle_history ) REFERENCE INTO DATA(lr_db).
 
-      z2ui5_cl_uik_util_db=>delete_by_handle( uname        = lr_db->uname
+      z2ui5_cl_utk_util_db=>delete_by_handle( uname        = lr_db->uname
                                           handle       = lr_db->handle
                                           handle2      = lr_db->handle2
                                           handle3      = lr_db->handle3
@@ -167,7 +167,7 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
 
   METHOD db_create_draft.
 
-    z2ui5_cl_uik_util_db=>save( uname  = sy-uname
+    z2ui5_cl_utk_util_db=>save( uname  = sy-uname
                             handle = c_handle_draft
                             data   = CONV string( val ) ).
 
@@ -176,10 +176,10 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
   METHOD db_read_draft.
 
     TRY.
-        z2ui5_cl_uik_util_db=>load_by_handle( EXPORTING uname  = sy-uname
+        z2ui5_cl_utk_util_db=>load_by_handle( EXPORTING uname  = sy-uname
                                                     handle = c_handle_draft
                                           IMPORTING result = result ).
-      CATCH z2ui5_cx_uik_util_error.
+      CATCH z2ui5_cx_utk_util_error.
         CLEAR result.
     ENDTRY.
 
@@ -189,14 +189,14 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
 
     " the id comes from the history list, which is bound to the view - only
     " an entry of the user's own history is read, as db_read_multi_by_user
-    DATA(lt_db) = z2ui5_cl_uik_util_db=>load_multi_by_handle( uname   = sy-uname
+    DATA(lt_db) = z2ui5_cl_utk_util_db=>load_multi_by_handle( uname   = sy-uname
                                                           handle  = c_handle_history
                                                           handle2 = val
                                                           handle3 = c_handle3_result ).
     " an entry written before the result got a document of its own has
     " the one document, with the result in it
     IF lt_db IS INITIAL.
-      lt_db = z2ui5_cl_uik_util_db=>load_multi_by_handle( uname   = sy-uname
+      lt_db = z2ui5_cl_utk_util_db=>load_multi_by_handle( uname   = sy-uname
                                                       handle  = c_handle_history
                                                       handle2 = val
                                                       handle3 = `` ).
@@ -211,9 +211,9 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
 
     " an entry that no longer fits the entry type reads as not found
     TRY.
-        z2ui5_cl_uik_util_context=>xml_parse( EXPORTING xml = ls_db-data
+        z2ui5_cl_utk_util_context=>xml_parse( EXPORTING xml = ls_db-data
                                   IMPORTING any = result ).
-      CATCH z2ui5_cx_uik_util_error.
+      CATCH z2ui5_cx_utk_util_error.
         CLEAR result.
         RETURN.
     ENDTRY.
@@ -237,7 +237,7 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
 
     " the small list documents only - and those are parsed only once the
     " history has grown beyond its limit
-    DATA(lt_db) = z2ui5_cl_uik_util_db=>load_multi_by_handle( uname   = uname
+    DATA(lt_db) = z2ui5_cl_utk_util_db=>load_multi_by_handle( uname   = uname
                                                           handle  = c_handle_history
                                                           handle3 = `` ).
     IF lines( lt_db ) <= c_history_max.
@@ -252,9 +252,9 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
       " out anyway
       CLEAR ls_entry.
       TRY.
-          z2ui5_cl_uik_util_context=>xml_parse( EXPORTING xml = lr_db->data
+          z2ui5_cl_utk_util_context=>xml_parse( EXPORTING xml = lr_db->data
                                     IMPORTING any = ls_entry ).
-        CATCH z2ui5_cx_uik_util_error.
+        CATCH z2ui5_cx_utk_util_error.
           CLEAR ls_entry.
       ENDTRY.
       INSERT VALUE #( timestampl = ls_entry-timestampl
@@ -272,11 +272,11 @@ CLASS z2ui5_cl_sql_history_api IMPLEMENTATION.
 
   METHOD entry_delete.
 
-    z2ui5_cl_uik_util_db=>delete_by_handle( uname        = uname
+    z2ui5_cl_utk_util_db=>delete_by_handle( uname        = uname
                                         handle       = c_handle_history
                                         handle2      = uuid
                                         check_commit = abap_false ).
-    z2ui5_cl_uik_util_db=>delete_by_handle( uname        = uname
+    z2ui5_cl_utk_util_db=>delete_by_handle( uname        = uname
                                         handle       = c_handle_history
                                         handle2      = uuid
                                         handle3      = c_handle3_result

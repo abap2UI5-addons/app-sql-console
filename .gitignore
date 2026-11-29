@@ -19,6 +19,3 @@ build/
 # .github/ci/README.md) and the folders it fills
 .deps/
 .ci-template/
-/ui-kit/
-.github/abaplint/ui-kit/
-.github/abaplint/ui-kit-cloud/
