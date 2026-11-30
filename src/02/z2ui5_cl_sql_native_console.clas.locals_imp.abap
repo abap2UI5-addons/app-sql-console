@@ -971,7 +971,7 @@ class on_wide_filtering implementation.
   method event~handle.
 
     field-symbols: <db_data> type any table,
-                   <filtered_data> like <db_data>.
+                   <filtered_data> type any table.
 
     data(state) = z2ui5_cl_sql_native_console_st=>instance( ).
 
