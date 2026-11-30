@@ -46,7 +46,8 @@ before you use it beyond a development system.
 - ABAP Cloud (S/4 Public Cloud, BTP ABAP Environment, S/4 Private Cloud or
   On-Premise with ABAP for Cloud) or Standard ABAP on SAP NetWeaver AS ABAP
   7.50 or higher. The native SQL console (`src/02`, ADBC) needs Standard
-  ABAP; on ABAP Cloud, use the Open SQL console (`src/01`).
+  ABAP 7.54 or higher (its history table `Z2UI5_T_32` has a `UTCLONG`
+  field); on ABAP Cloud, use the Open SQL console (`src/01`).
 - NetWeaver 7.02 - 7.40: the branch `702`, downported automatically from
   `main` on every push, with the Open SQL console only (no `src/02`) - pull abap2UI5 and ui-toolkit from their `702` branches as well
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)

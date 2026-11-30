@@ -382,6 +382,7 @@ class history implementation.
   method insert_new.
 
     field-symbols <results> type any table.
+    data now type timestampl.
 
     data(t) = cl_os_system=>get_transaction_manager( )->create_transaction( ).
 
@@ -389,9 +390,13 @@ class history implementation.
 
     assign i_entry-results->* to <results>.
 
+    " created_at is a utclong (7.54 on); the built-in utclong_current( )
+    " fails the v750 syntax check of abaplint.jsonc, the conversion does not
+    get time stamp field now.
+
     data(new_entry) = value z2ui5_t_32( base corresponding #( i_entry )
                                               id = cl_system_uuid=>create_uuid_x16_static( )
-                                              created_at = utclong_current( )
+                                              created_at = cl_abap_tstmp=>tstmp2utclong( now )
                                               created_by = cl_abap_syst=>get_user_name( )
                                               rows_no = lines( <results> )
                                               serialized_results = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( z2ui5_cl_utk_util_context=>xml_srtti_stringify( <results> ) ) ).
