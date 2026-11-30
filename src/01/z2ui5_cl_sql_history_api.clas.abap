@@ -16,7 +16,7 @@ CLASS z2ui5_cl_sql_history_api DEFINITION
         uuid        TYPE c LENGTH 32,
         timestampl  TYPE timestampl,
         uname       TYPE c LENGTH 20,
-        tabname     TYPE c LENGTH 20,
+        tabname     TYPE c LENGTH 30,
         counter     TYPE c LENGTH 20,
         sql_command TYPE string,
         result_data TYPE string,
