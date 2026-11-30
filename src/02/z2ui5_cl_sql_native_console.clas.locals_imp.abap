@@ -802,7 +802,7 @@ class on_delete_history_items implementation.
                                                           ( <e>-id ) ) ).
 
 
-        i_ui5_client->message_toast_display( 'All entries successfully deleted from database'(014) ).
+        i_ui5_client->message_toast_display( 'Selected entries successfully deleted from database'(014) ).
 
       endif.
 
@@ -994,6 +994,12 @@ class on_wide_filtering implementation.
 
       state->results_pane-output_data = state->results_pane-db_data.
 
+    endif.
+
+    " the count of the rows shown, as after a run or a load
+    if state->results_pane-output_data is bound.
+      assign state->results_pane-output_data->* to <filtered_data>.
+      state->results_pane-title = |{ 'Number of Rows:'(010) } { z2ui5_cl_utk_util_context=>c_trim( lines( <filtered_data> ) ) }|.
     endif.
 
     new data_result_view( i_state = state
