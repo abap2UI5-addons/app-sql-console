@@ -4,12 +4,12 @@
 [![ABAP](https://img.shields.io/badge/ABAP-Cloud%20%7C%20Standard%20%E2%89%A5%207.50%20%7C%207.02-blue)](#installation)
 [![abap2UI5](https://img.shields.io/badge/requires-abap2UI5-blue)](https://github.com/abap2UI5/abap2UI5)
 [![ui-toolkit](https://img.shields.io/badge/requires-ui--toolkit-blue)](https://github.com/abap2UI5-addons/ui-toolkit)
-[![License](https://img.shields.io/github/license/abap2UI5-addons/sql-console)](LICENSE)
+[![License](https://img.shields.io/github/license/abap2UI5-addons/app-sql-console)](LICENSE)
 <br>
-[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/sql-console/ci.yaml?branch=main&label=CI)](https://github.com/abap2UI5-addons/sql-console/actions/workflows/ci.yaml)
-[![ABAP 7.02](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/sql-console/ci-702.yaml?branch=main&label=ABAP%207.02)](https://github.com/abap2UI5-addons/sql-console/actions/workflows/ci-702.yaml)
-[![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fsql-console%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/sql-console/actions/workflows/ci.yaml)
-[![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fsql-console%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/sql-console/actions/workflows/ci.yaml)
+[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-sql-console/ci.yaml?branch=main&label=CI)](https://github.com/abap2UI5-addons/app-sql-console/actions/workflows/ci.yaml)
+[![ABAP 7.02](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-sql-console/ci-702.yaml?branch=main&label=ABAP%207.02)](https://github.com/abap2UI5-addons/app-sql-console/actions/workflows/ci-702.yaml)
+[![check-abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fapp-sql-console%2Fbadges%2Fcheck-abap2ui5.json)](https://github.com/abap2UI5-addons/app-sql-console/actions/workflows/ci.yaml)
+[![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5-addons%2Fapp-sql-console%2Fbadges%2Fabap2ui5.json)](https://github.com/abap2UI5-addons/app-sql-console/actions/workflows/ci.yaml)
 
 **An SQL console in your browser - no Eclipse or SAP GUI installation
 needed.** Type a query, run it and look at the result as a table, with search,
@@ -17,9 +17,9 @@ filter, export and a per-user query history. Built with abap2UI5, for ABAP
 developers who want a quick look at the data of a system, on ABAP Cloud as
 well as on Standard ABAP.
 
-> Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org). Documentation: [abap2ui5-addons.github.io/sql-console](https://abap2ui5-addons.github.io/sql-console/).
+> Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org). Documentation: [abap2ui5-addons.github.io/app-sql-console](https://abap2ui5-addons.github.io/app-sql-console/).
 
-<img width="700" alt="image" src="https://github.com/abap2UI5-addons/sql-console/assets/102328295/0be2bb38-d68a-475c-910a-b341757e5862">
+<img width="700" alt="image" src="https://github.com/abap2UI5-addons/app-sql-console/assets/102328295/0be2bb38-d68a-475c-910a-b341757e5862">
 
 ## Why
 
@@ -150,11 +150,12 @@ on any system where more than the developers use the console.
 
 ```sh
 npm ci
-npm run check   # abaplint Standard + ABAP Cloud, abap2UI5-linter, rename check
-npm run unit    # ABAP Unit on abap2UI5's transpiled Node runtime
+npm run check       # abaplint Standard + ABAP Cloud, abap2UI5-linter, rename check
+npm run check:702   # the 7.02 gate: a downported copy of src/ in build/702, linted
+npm run unit        # ABAP Unit on abap2UI5's transpiled Node runtime
 ```
 
-`npm run check` and `npm run unit` run the same steps as CI. The manual `build-rename` workflow
+`npm run check`, `npm run check:702` and `npm run unit` run the same steps as CI. The manual `build-rename` workflow
 pushes a namespace-renamed copy to a branch `rename_<name>` for a parallel
 installation.
 

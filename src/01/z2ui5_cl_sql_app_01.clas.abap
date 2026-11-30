@@ -206,7 +206,12 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
   METHOD history_on_clear_pressed.
 
-    IF ms_draft-history_tab IS INITIAL.
+    " the list of an empty history holds the free row of the next run - an
+    " entry is stored only once it has an id
+    LOOP AT ms_draft-history_tab TRANSPORTING NO FIELDS WHERE s_db-uuid IS NOT INITIAL.
+      EXIT.
+    ENDLOOP.
+    IF sy-subrc <> 0.
       client->message_box_display( `No history entries found. No action needed.` ).
       RETURN.
     ENDIF.
@@ -366,10 +371,15 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     FIELD-SYMBOLS <tab2> TYPE STANDARD TABLE.
     ASSIGN ms_draft-s_preview-tab_backup->* TO <tab2>.
     <tab> = <tab2>.
+    " the ranges too - left in place, the filter popup showed them again and
+    " the next search applied them
+    ms_draft-s_preview-t_filter = z2ui5_cl_utk_util_context=>filter_get_multi_by_data( <tab> ).
 
     ms_draft-s_preview-title = |Number of Rows: { lines( <tab> ) }|.
 
     preview_view( ).
+    " like a search or a filter, the clear updates the entry of the result
+    history_db_save( ).
     client->message_toast_display( `All filters deleted` ).
 
   ENDMETHOD.
@@ -724,7 +734,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
                      )->tag( `Link`
                      )->a( n = `text` v = `Project on GitHub`
                      )->a( n = `target` v = `_blank`
-                     )->a( n = `href` v = `https://github.com/abap2UI5-addons/sql-console`
+                     )->a( n = `href` v = `https://github.com/abap2UI5-addons/app-sql-console`
                      )->end(
                      )->end( ).
 

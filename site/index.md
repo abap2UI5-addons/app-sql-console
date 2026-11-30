@@ -13,7 +13,7 @@ hero:
       link: /guide
     - theme: alt
       text: GitHub
-      link: https://github.com/abap2UI5-addons/sql-console
+      link: https://github.com/abap2UI5-addons/app-sql-console
     - theme: alt
       text: All addons
       link: https://abap2ui5-addons.github.io/
@@ -40,7 +40,7 @@ sql-console is an abap2UI5 app that runs an SQL query entered in the browser and
 
 ## Installation
 
-With [abapGit](https://abapgit.org), from [the repository](https://github.com/abap2UI5-addons/sql-console):
+With [abapGit](https://abapgit.org), from [the repository](https://github.com/abap2UI5-addons/app-sql-console):
 
 - Install with abapGit in this order: 1. abap2UI5, 2. ui-toolkit, 3. this repository (branch main, or 702 on NetWeaver 7.02 - 7.40)
 - Start with ?app_start=z2ui5_cl_sql_app_01 (Open SQL) or ?app_start=z2ui5_cl_sql_native_console (native, Standard ABAP only)
@@ -59,4 +59,4 @@ The [Guide](/guide) has every step.
 - [abap2UI5-addons/ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit)
 - [ZTOAD (query translation credits)](https://github.com/marianfoo/ztoad)
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
-- [The repository](https://github.com/abap2UI5-addons/sql-console) - issues and pull requests welcome
+- [The repository](https://github.com/abap2UI5-addons/app-sql-console) - issues and pull requests welcome
