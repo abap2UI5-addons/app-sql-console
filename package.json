@@ -26,13 +26,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/abap2UI5-addons/sql-console.git"
+    "url": "git+https://github.com/abap2UI5-addons/app-sql-console.git"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/abap2UI5-addons/sql-console/issues"
+    "url": "https://github.com/abap2UI5-addons/app-sql-console/issues"
   },
-  "homepage": "https://github.com/abap2UI5-addons/sql-console#readme",
+  "homepage": "https://github.com/abap2UI5-addons/app-sql-console#readme",
   "devDependencies": {
     "@abap2ui5/linter": "^0.13.0",
     "@abap2ui5/linter-render": "^0.13.0",

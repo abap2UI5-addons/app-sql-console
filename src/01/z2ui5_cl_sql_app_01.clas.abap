@@ -734,7 +734,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
                      )->tag( `Link`
                      )->a( n = `text` v = `Project on GitHub`
                      )->a( n = `target` v = `_blank`
-                     )->a( n = `href` v = `https://github.com/abap2UI5-addons/sql-console`
+                     )->a( n = `href` v = `https://github.com/abap2UI5-addons/app-sql-console`
                      )->end(
                      )->end( ).
 

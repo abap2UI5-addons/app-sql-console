@@ -497,7 +497,7 @@ class main_view implementation.
                 )->tag( `Link`
                 )->a( n = `text` v = |{ 'Project on GitHub'(004) }|
                 )->a( n = `target` v = '_blank'
-                )->a( n = `href` v = 'https://github.com/abap2UI5-addons/sql-console' ).
+                )->a( n = `href` v = 'https://github.com/abap2UI5-addons/app-sql-console' ).
 
         data(flex_box) = page->ele( `FlexBox`
                              )->a( n = `height` v = `100%`
