@@ -106,18 +106,17 @@ one job per check:
   leaves `src/02/` out as the `702` branch does (`src/` itself is never
   rewritten)
 * `unit` — the ABAP Unit tests on abap2UI5's transpiled Node runtime, the way abap2UI5 tests itself: `npm run unit` (`.github/scripts/unit.mjs`) copies the packages into a checkout of the pinned abap2UI5 release (ui-toolkit beside it; `src/02` stays out - its ADT classes are on-premise only), downports, transpiles and runs the tests of this repository's classes
-* `rename` — namespace-rename check (`.github/abaplint/rename.json`,
-  against the 9-character placeholder `zabap2ui5`). It resolves types like
-  `abaplint.jsonc` and lints `src/02/` too, but leaves that package out of
-  the renamed output: `z2ui5_cl_sql_native_console_st` is already at the
+* `rename` — namespace-rename check (`npm run rename`,
+  `.github/scripts/rename.mjs`, against the worst-case 10-character customer
+  name `zxxxxxxxxx`). It leaves `src/02/` out (package.json
+  `config.renameSkip`): `z2ui5_cl_sql_native_console_st` is already at the
   30-character class limit, so it cannot take a longer namespace
 
 The other workflows:
 
 * `build-rename` — manual workflow that pushes a namespace-renamed branch
-  `rename_<name>` for a parallel install; the branch carries `src/01/` only.
-  This repository's own: the template's runs `rename.mjs`, which this
-  repository does not have
+  `rename_<name>` for a parallel install (shared CI template, which runs
+  `.github/scripts/rename.mjs`); the branch carries `src/01/` only
 * `ci-702` — writes the downported `702` branch on every push to `main`
   (`npm run auto_downport`: `npm run check:702`, then the downported copy) and
   lints it. The branch carries `src/01/` only: the native code uses APIs

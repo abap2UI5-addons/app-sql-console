@@ -150,11 +150,12 @@ on any system where more than the developers use the console.
 
 ```sh
 npm ci
-npm run check   # abaplint Standard + ABAP Cloud, abap2UI5-linter, rename check
-npm run unit    # ABAP Unit on abap2UI5's transpiled Node runtime
+npm run check       # abaplint Standard + ABAP Cloud, abap2UI5-linter, rename check
+npm run check:702   # the 7.02 gate: a downported copy of src/ in build/702, linted
+npm run unit        # ABAP Unit on abap2UI5's transpiled Node runtime
 ```
 
-`npm run check` and `npm run unit` run the same steps as CI. The manual `build-rename` workflow
+`npm run check`, `npm run check:702` and `npm run unit` run the same steps as CI. The manual `build-rename` workflow
 pushes a namespace-renamed copy to a branch `rename_<name>` for a parallel
 installation.
 
