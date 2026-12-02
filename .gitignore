@@ -10,9 +10,6 @@ output
 # the `badges` branch - never committed here
 .github/badges/
 .unit/
-site/node_modules/
-site/.vitepress/cache/
-site/.vitepress/dist/
 build/
 
 # the shared CI template: the sibling checkouts of pin-deps.mjs (rap-ext

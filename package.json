@@ -15,9 +15,7 @@
     "strip_trailing_ws": "find src -type f -name '*.abap' -exec sed -i 's/[[:space:]]\\+$//' {} +",
     "abaplintpathfix": "sed -i 's|\"/\\.\\./\\.\\./src/|\"/src/|g' abaplint.jsonc",
     "auto_downport": "npm run check:702 && rm -rf src && cp -r build/702/src src && rm -rf src/02 && npm run syfixes && npm run strip_trailing_ws && cp -f .github/abaplint/abap_702.jsonc abaplint.jsonc && npm run abaplintpathfix && node .github/scripts/config-702.mjs abaplint.jsonc && abaplint abaplint.jsonc",
-    "unit": "node .github/scripts/unit.mjs",
-    "site": "npm run build --prefix site",
-    "site:dev": "npm run dev --prefix site"
+    "unit": "node .github/scripts/unit.mjs"
   },
   "config": {
     "renameSkip": {
