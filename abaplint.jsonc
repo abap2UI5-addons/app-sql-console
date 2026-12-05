@@ -144,7 +144,8 @@
       "select": true,
       "try": true,
       "when": false,
-      "while": true
+      "while": true,
+      "loopAllowIfSubrc": true
     },
     "exit_or_check": {
       "exclude": [
@@ -351,10 +352,11 @@
     },
     "preferred_parameter_ignored": true,
     "prefix_is_current_class": {
-      "severity": "Warning",
+      "severity": "Error",
       "exclude": [
         "/src/02/z2ui5_(cl_sql_|if_sql_|t_32)"
-      ]
+      ],
+      "omitMeInstanceCalls": true
     },
     "reduce_procedural_code": true,
     "reduce_string_templates": true,
@@ -367,23 +369,16 @@
       "severity": "Error"
     },
     "rfc_error_handling": true,
-    "select_add_order_by": {
-      // z2ui5_cl_sql_db is a renamed copy of abap-util's zabaputil_cl_util_db,
-      // kept as-is so the periodic sync can diff it against the master: its
-      // key/value reads look up by handle, not by the full key
-      "exclude": ["z2ui5_cl_sql_db\\.clas\\.abap"]
-    },
+    "select_add_order_by": true,
     "select_performance": true,
     "select_single_full_key": {
-      // z2ui5_cl_sql_db is a renamed copy of abap-util's zabaputil_cl_util_db,
-      // kept as-is so the periodic sync can diff it against the master: its
-      // key/value reads look up by handle, not by the full key
-      "exclude": ["z2ui5_cl_sql_db\\.clas\\.abap"]
+      "allowPseudo": true
     },
     "selection_screen_naming": true,
     "sequential_blank": {
       "exclude": [],
-      "severity": "Warning"
+      "severity": "Error",
+      "lines": 4
     },
     "short_case": true,
     "sicf_consistency": true,
@@ -470,7 +465,9 @@
       ]
     },
     "inline_packed_computation": true,
-    "is_assigned_in_loop": true,
+    "is_assigned_in_loop": {
+      "severity": "Error"
+    },
     "no_mandt_in_database_operations": true,
     "object_naming": {
       "severity": "Error",
@@ -501,10 +498,7 @@
     "smim_consistency": true,
     "sort_empty_key": true,
     "subrc_after_assign": {
-      // z2ui5_cl_sql_context is a renamed copy of abap-util's
-      // zabaputil_cl_util_context, kept as-is so the periodic sync can diff it
-      // against the master: itab_filter_by_val reads sy-subrc after ASSIGN
-      "exclude": ["z2ui5_cl_sql_context\\.clas\\.abap"]
+      "severity": "Error"
     },
     // The rest of abap2UI5's rule set, added 2026-11 with their findings fixed.
     // Exceptions, all in z2ui5_cl_sql_app_01 (PUBLIC and not FINAL, so its
@@ -539,6 +533,41 @@
     // added 2026-11: newer abaplint rules that report nothing here
     "abapdoc_short_link": true,
     "boolean_flag_via_if": true,
-    "cast_via_generic_reference": true
+    "cast_via_generic_reference": true,
+    // Correctness rules abap2UI5 runs on its own code, added 2026-12 where they
+    // report nothing here (abaplint 2.120.125: 0 findings). The ones whose default
+    // severity is Warning are written as errors: a Warning never fails the run
+    "character_field_literal_blanks": {
+      "severity": "Error",
+      "searchPattern": true,
+      "concatenation": true
+    },
+    "field_symbol_never_assigned": true,
+    "inline_generic_source": true,
+    "loop_target_misuse": true,
+    "sequential_read_sorted": {
+      "severity": "Error"
+    },
+    "sort_required": {
+      "severity": "Error",
+      "binarySearch": true,
+      "adjacentDuplicates": true
+    },
+    "stale_subrc": {
+      "severity": "Error"
+    },
+    "suspicious_loop": {
+      "severity": "Error",
+      "unchangedCondition": true
+    },
+    "unit_test_assertions": {
+      "severity": "Error",
+      "cannotFail": true,
+      "assertStatement": true
+    },
+    "dynamic_where_empty": true,
+    "alias_never_reassigned": true,
+    "copy_chain": true,
+    "unnecessary_copy": true
   }
 }
