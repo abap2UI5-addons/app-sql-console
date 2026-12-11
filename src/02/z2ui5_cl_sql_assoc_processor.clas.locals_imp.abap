@@ -33,9 +33,7 @@ INTERFACE lif_data_source_utils.
 ENDINTERFACE.
 
 CLASS ltc_create_select_list DEFINITION DEFERRED.
-CLASS ltc_conv_statement_to_open_sql DEFINITION DEFERRED.
 CLASS ltc_get_ddl_source DEFINITION DEFERRED.
-CLASS ltc_create_where_clause DEFINITION DEFERRED.
 
  CLASS lcl_name_generator DEFINITION CREATE PRIVATE FINAL.
   PUBLIC SECTION.
@@ -222,9 +220,7 @@ CLASS cl_adt_dp_cds_assoc_osql_map DEFINITION
   CREATE PUBLIC
   FRIENDS
   ltc_create_select_list
-  ltc_conv_statement_to_open_sql
-  ltc_get_ddl_source
-  ltc_create_where_clause .
+  ltc_get_ddl_source .
 
   PUBLIC SECTION.
 
