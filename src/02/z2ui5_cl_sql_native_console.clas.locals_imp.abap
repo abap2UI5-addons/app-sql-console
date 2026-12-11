@@ -1068,6 +1068,12 @@ class sql_statement implementation.
                                      then me->a_sql_statement
                                      else mapping ).
 
+    " no terminator for ADBC: the database interface may append a clause of
+    " its own (S/4HANA: WITH RANGE_RESTRICTION), which fails after a semicolon
+    statement_to_run = replace( val = statement_to_run
+                                pcre = `;\s*\z`
+                                with = `` ).
+
     data(result) = me->a_processor->execute_query( statement_to_run ).
 
     " the result set holds a database cursor until it is closed - also when

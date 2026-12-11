@@ -178,7 +178,7 @@ class _cl_sql_statement_spy implementation.
 
     me->execute_query_in = statement.
 
-    result_set = super->execute_query( `select 1 as test from dummy;` ) ##NO_TEXT.
+    result_set = super->execute_query( `select 1 as test from dummy` ) ##NO_TEXT.
 
   endmethod.
 
@@ -753,8 +753,8 @@ class _t_sql_statement implementation.
 
     "assert
     cl_abap_unit_assert=>assert_equals( act = processor->execute_query_in
-                                        exp = original_statement
-                                        msg = `Since ASSOC_MAPPED_TO_JOIN_IF_ANY returned empty, we use the original statement` ). "this way we let it crash if it was wrong
+                                        exp = `select 1 as "Test" from DUMMY`
+                                        msg = `Since ASSOC_MAPPED_TO_JOIN_IF_ANY returned empty, we use the original statement, without its terminator` ). "this way we let it crash if it was wrong
 
   endmethod.
   method generated_join_calls_methods.
