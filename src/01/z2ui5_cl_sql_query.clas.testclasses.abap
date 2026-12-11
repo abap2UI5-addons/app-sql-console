@@ -602,8 +602,12 @@ CLASS ltcl_srtti IMPLEMENTATION.
     DATA lo_srtti TYPE REF TO z2ui5_cl_utk_srt_type.
     DATA(lo_ref) = CAST cl_abap_refdescr( cl_abap_typedescr=>describe_by_data( lo_srtti ) ).
     DATA(lv_class) = lo_ref->get_referenced_type( )->get_relative_name( ).
-    DATA(lv_prefix) = substring( val = lv_class
-                                 len = strlen( lv_class ) - strlen( `TYPE` ) ).
+    " the classes stringify writes: the original S-RTTI where a system has it
+    " installed, else ui-toolkit's copy
+    DATA(lv_prefix) = COND string( WHEN z2ui5_cl_utk_util_context=>rtti_check_class_exists( `ZCL_SRTTI_TYPEDESCR` ) = abap_true
+                                   THEN `ZCL_SRTTI_`
+                                   ELSE substring( val = lv_class
+                                                   len = strlen( lv_class ) - strlen( `TYPE` ) ) ).
 
     DATA(lv_xml) = z2ui5_cl_utk_util_context=>xml_srtti_stringify( VALUE string_table( ( `A` ) ) ).
     cl_abap_unit_assert=>assert_char_cp( act = to_upper( lv_xml )
