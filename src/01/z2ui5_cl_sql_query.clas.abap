@@ -51,9 +51,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         query         TYPE clike
         max_rows      TYPE i DEFAULT 500
       RETURNING
-        VALUE(result) TYPE ty_s_result
-      RAISING
-        z2ui5_cx_utk_util_error.
+        VALUE(result) TYPE ty_s_result.
 
     CLASS-METHODS normalize
       IMPORTING
@@ -66,9 +64,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         query         TYPE clike
         max_rows      TYPE i DEFAULT 0
       RETURNING
-        VALUE(result) TYPE ty_t_clauses
-      RAISING
-        z2ui5_cx_utk_util_error.
+        VALUE(result) TYPE ty_t_clauses.
 
     CLASS-METHODS get_sources
       IMPORTING
@@ -111,9 +107,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         val           TYPE string
         max_rows      TYPE i
       RETURNING
-        VALUE(result) TYPE ty_s_clauses
-      RAISING
-        z2ui5_cx_utk_util_error.
+        VALUE(result) TYPE ty_s_clauses.
 
     CLASS-METHODS get_items
       IMPORTING
@@ -125,9 +119,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       IMPORTING
         is_clauses    TYPE ty_s_clauses
       RETURNING
-        VALUE(result) TYPE ty_s_target
-      RAISING
-        z2ui5_cx_utk_util_error.
+        VALUE(result) TYPE ty_s_target.
 
     CLASS-METHODS resolve_field
       IMPORTING
@@ -136,17 +128,13 @@ CLASS z2ui5_cl_sql_query DEFINITION
       EXPORTING
         eo_type   TYPE REF TO cl_abap_datadescr
         ev_table  TYPE string
-        ev_field  TYPE string
-      RAISING
-        z2ui5_cx_utk_util_error.
+        ev_field  TYPE string.
 
     CLASS-METHODS get_struct_by_name
       IMPORTING
         val           TYPE clike
       RETURNING
-        VALUE(result) TYPE REF TO cl_abap_structdescr
-      RAISING
-        z2ui5_cx_utk_util_error.
+        VALUE(result) TYPE REF TO cl_abap_structdescr.
 
     CLASS-METHODS append_field
       IMPORTING
@@ -213,9 +201,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         order_by      TYPE clike
         it_fieldlist  TYPE ty_t_fieldlist
       RETURNING
-        VALUE(result) TYPE ty_t_order
-      RAISING
-        z2ui5_cx_utk_util_error.
+        VALUE(result) TYPE ty_t_order.
 
     "! Sorts by every column of the order in turn - a SORT BY (otab) the
     "! transpiled runtime does not know, one stable sort per column instead
@@ -237,9 +223,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         is_clauses  TYPE ty_s_clauses
         select_list TYPE string
       CHANGING
-        ct_data     TYPE STANDARD TABLE
-      RAISING
-        z2ui5_cx_utk_util_error.
+        ct_data     TYPE STANDARD TABLE.
 
 ENDCLASS.
 
