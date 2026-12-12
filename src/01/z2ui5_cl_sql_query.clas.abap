@@ -46,6 +46,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         count     TYPE i,
       END OF ty_s_result.
 
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS run
       IMPORTING
         query         TYPE clike
@@ -59,6 +60,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE string.
 
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS parse
       IMPORTING
         query         TYPE clike
@@ -102,6 +104,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         fieldlist   TYPE ty_t_fieldlist,
       END OF ty_s_target.
 
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS parse_segment
       IMPORTING
         val           TYPE string
@@ -115,12 +118,14 @@ CLASS z2ui5_cl_sql_query DEFINITION
       RETURNING
         VALUE(result) TYPE ty_t_item.
 
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS build_target
       IMPORTING
         is_clauses    TYPE ty_s_clauses
       RETURNING
         VALUE(result) TYPE ty_s_target.
 
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS resolve_field
       IMPORTING
         it_source TYPE ty_t_source
@@ -130,6 +135,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
         ev_table  TYPE string
         ev_field  TYPE string.
 
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS get_struct_by_name
       IMPORTING
         val           TYPE clike
@@ -196,6 +202,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
 
     "! The sort order of an ORDER BY clause over the columns of a result:
     "! every item must name a column of the select list, by field or alias
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS get_order
       IMPORTING
         order_by      TYPE clike
@@ -218,6 +225,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
       CHANGING
         ct_data      TYPE STANDARD TABLE.
 
+    "! Raises z2ui5_cx_utk_util_error: the query is not valid, its text says why
     CLASS-METHODS select_into
       IMPORTING
         is_clauses  TYPE ty_s_clauses
