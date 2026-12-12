@@ -1,15 +1,15 @@
-CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
+CLASS /z2ui5/cl_sql_app_01 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
 
-    INTERFACES z2ui5_if_app.
+    INTERFACES /z2ui5/if_app.
 
     " the preview table the nested view binds (through a field symbol)
     DATA mr_preview_tab TYPE REF TO data.
 
     TYPES:
       BEGIN OF ty_history_out,
-        s_db  TYPE z2ui5_cl_sql_history_api=>ty_s_entry,
+        s_db  TYPE /z2ui5/cl_sql_history_api=>ty_s_entry,
         time  TYPE string,
         date  TYPE string,
         selkz TYPE abap_bool,
@@ -22,7 +22,7 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
         cont_size      TYPE string,
         title          TYPE string,
         search_field   TYPE string,
-        t_filter       TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi,
+        t_filter       TYPE /z2ui5/cl_utk_util_context=>ty_t_filter_multi,
         rtti_data      TYPE string,
         rtti_data_back TYPE string,
       END OF ty_s_preview.
@@ -31,7 +31,7 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
       BEGIN OF ms_draft,
         s_preview         TYPE ty_s_preview,
         sql_input         TYPE string,
-        sql_s_command     TYPE z2ui5_cl_utk_util_context=>ty_s_filter_multi,
+        sql_s_command     TYPE /z2ui5/cl_utk_util_context=>ty_s_filter_multi,
         sql_max_rows      TYPE i,
         sql_cont_size     TYPE string,
         history_cont_size TYPE string,
@@ -45,7 +45,7 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
       BEGIN OF ms_control,
         callback_pop_history_clear TYPE string,
       END OF ms_control.
-    DATA client TYPE REF TO z2ui5_if_client.
+    DATA client TYPE REF TO /z2ui5/if_client.
 
     METHODS z2ui5_view_display.
 
@@ -59,15 +59,15 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
 
     METHODS sql_view_display
       IMPORTING
-        view_sql TYPE REF TO z2ui5_cl_ui5_view_builder.
+        view_sql TYPE REF TO /z2ui5/cl_ui5_view_builder.
     METHODS preview_view.
     METHODS history_view
       IMPORTING
-        view_history TYPE REF TO z2ui5_cl_ui5_view_builder.
+        view_history TYPE REF TO /z2ui5/cl_ui5_view_builder.
     METHODS preview_on_filter_clear.
     METHODS z2ui5_on_callback_pop_confirm
       IMPORTING
-        io_popup TYPE REF TO z2ui5_cl_utk_pop_confirm.
+        io_popup TYPE REF TO /z2ui5/cl_utk_pop_confirm.
     METHODS history_on_load.
     METHODS history_db_save.
     "! Selects a new, empty row for the next run - every run is an entry of
@@ -86,7 +86,7 @@ CLASS z2ui5_cl_sql_app_01 DEFINITION PUBLIC.
       IMPORTING
         fw_table     TYPE string
         fo_result    TYPE REF TO data
-        ft_fieldlist TYPE z2ui5_cl_sql_query=>ty_t_fieldlist
+        ft_fieldlist TYPE /z2ui5/cl_sql_query=>ty_t_fieldlist
         fw_title     TYPE string.
 
   PRIVATE SECTION.
@@ -95,18 +95,18 @@ ENDCLASS.
 
 
 
-CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
+CLASS /z2ui5/cl_sql_app_01 IMPLEMENTATION.
 
 
   METHOD history_db_read.
     DATA ls_out TYPE ty_history_out.
-    DATA temp1 TYPE z2ui5_cl_sql_history_api=>ty_t_entry.
+    DATA temp1 TYPE /z2ui5/cl_sql_history_api=>ty_t_entry.
     DATA temp3 LIKE LINE OF temp1.
     DATA lr_history LIKE REF TO temp3.
-      DATA temp2 TYPE z2ui5_cl_sql_app_01=>ty_history_out.
+      DATA temp2 TYPE /z2ui5/cl_sql_app_01=>ty_history_out.
 
     CLEAR ms_draft-history_tab.
-    temp1 = z2ui5_cl_sql_history_api=>db_read_multi_by_user( ).
+    temp1 = /z2ui5/cl_sql_history_api=>db_read_multi_by_user( ).
     LOOP AT temp1 REFERENCE INTO lr_history.
 
       " the list entries come without the result - history_on_load reads it
@@ -134,9 +134,9 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     FIELD-SYMBOLS <tab_back> TYPE STANDARD TABLE.
     DATA temp3 LIKE LINE OF ms_draft-history_tab.
     DATA lr_hist LIKE REF TO temp3.
-      DATA temp4 TYPE z2ui5_cl_sql_app_01=>ty_history_out.
+      DATA temp4 TYPE /z2ui5/cl_sql_app_01=>ty_history_out.
     DATA ls_preview LIKE ms_draft-s_preview.
-    DATA temp5 TYPE z2ui5_cl_sql_history_api=>ty_s_entry.
+    DATA temp5 TYPE /z2ui5/cl_sql_history_api=>ty_s_entry.
     ASSIGN ms_draft-s_preview-tab->* TO <tab>.
 
     ASSIGN ms_draft-s_preview-tab_backup->* TO <tab_back>.
@@ -155,20 +155,20 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     CLEAR ls_preview-tab.
     CLEAR ls_preview-tab_backup.
 
-    ls_preview-rtti_data = z2ui5_cl_utk_util_context=>xml_srtti_stringify( <tab> ).
+    ls_preview-rtti_data = /z2ui5/cl_utk_util_context=>xml_srtti_stringify( <tab> ).
     IF <tab_back> IS ASSIGNED.
-      ls_preview-rtti_data_back = z2ui5_cl_utk_util_context=>xml_srtti_stringify( <tab_back> ).
+      ls_preview-rtti_data_back = /z2ui5/cl_utk_util_context=>xml_srtti_stringify( <tab_back> ).
     ENDIF.
 
     " a run fills the new row history_new_entry selected; a search or a
     " filter updates the entry of the result it works on and keeps that
     " entry's query - the editor may hold an edited one that has not run
     IF lr_hist->s_db-uuid IS INITIAL.
-      lr_hist->s_db-uuid = z2ui5_cl_utk_util_context=>uuid_get_c32( ).
+      lr_hist->s_db-uuid = /z2ui5/cl_utk_util_context=>uuid_get_c32( ).
       lr_hist->s_db-sql_command = ms_draft-sql_input.
       lr_hist->s_db-tabname = ms_draft-sql_s_command-name.
     ENDIF.
-    lr_hist->s_db-timestampl = z2ui5_cl_utk_util_context=>time_get_timestampl( ).
+    lr_hist->s_db-timestampl = /z2ui5/cl_utk_util_context=>time_get_timestampl( ).
     lr_hist->s_db-counter = lines( <tab> ).
     CLEAR temp5.
     temp5-sql_command = lr_hist->s_db-sql_command.
@@ -176,8 +176,8 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     temp5-timestampl = lr_hist->s_db-timestampl.
     temp5-uuid = lr_hist->s_db-uuid.
     temp5-counter = lr_hist->s_db-counter.
-    temp5-result_data = z2ui5_cl_utk_util_context=>xml_srtti_stringify( ls_preview ).
-    z2ui5_cl_sql_history_api=>db_create( temp5 ).
+    temp5-result_data = /z2ui5/cl_utk_util_context=>xml_srtti_stringify( ls_preview ).
+    /z2ui5/cl_sql_history_api=>db_create( temp5 ).
 
     history_set_date_time( CHANGING cs_out = lr_hist->* ).
 
@@ -189,7 +189,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     " New, or the empty list: a selected row without an id is still free
     DATA temp6 LIKE LINE OF ms_draft-history_tab.
     DATA lr_hist LIKE REF TO temp6.
-    DATA temp7 TYPE z2ui5_cl_sql_app_01=>ty_history_out.
+    DATA temp7 TYPE /z2ui5/cl_sql_app_01=>ty_history_out.
     LOOP AT ms_draft-history_tab REFERENCE INTO lr_hist WHERE selkz = abap_true.
       IF lr_hist->s_db-uuid IS INITIAL.
         RETURN.
@@ -237,21 +237,21 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       client->message_box_display( `No history entries found. No action needed.` ).
       RETURN.
     ENDIF.
-    ms_control-callback_pop_history_clear = client->nav_app_call( z2ui5_cl_utk_pop_confirm=>factory( `Delete all history entries from database?` ) ).
+    ms_control-callback_pop_history_clear = client->nav_app_call( /z2ui5/cl_utk_pop_confirm=>factory( `Delete all history entries from database?` ) ).
 
   ENDMETHOD.
 
 
   METHOD history_on_load.
 
-    DATA ls_arg TYPE z2ui5_cl_sql_app_01=>ty_history_out.
+    DATA ls_arg TYPE /z2ui5/cl_sql_app_01=>ty_history_out.
     FIELD-SYMBOLS <temp4> LIKE LINE OF ms_draft-history_tab.
     DATA temp5 LIKE sy-tabix.
-    DATA ls_entry TYPE z2ui5_cl_sql_history_api=>ty_s_entry.
+    DATA ls_entry TYPE /z2ui5/cl_sql_history_api=>ty_s_entry.
     DATA lr_preview TYPE REF TO data.
           FIELD-SYMBOLS <any> TYPE any.
           DATA lr_data TYPE REF TO data.
-          DATA lx_parse TYPE REF TO z2ui5_cx_utk_util_error.
+          DATA lx_parse TYPE REF TO /z2ui5/cx_utk_util_error.
     temp5 = sy-tabix.
     READ TABLE ms_draft-history_tab WITH KEY selkz = abap_true ASSIGNING <temp4>.
     sy-tabix = temp5.
@@ -259,7 +259,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       ASSERT 1 = 0.
     ENDIF.
     ls_arg = <temp4>.
-    ls_entry = z2ui5_cl_sql_history_api=>db_read_by_id( ls_arg-s_db-uuid ).
+    ls_entry = /z2ui5/cl_sql_history_api=>db_read_by_id( ls_arg-s_db-uuid ).
     " an id none of the user's own entries has - the list is bound. The
     " empty row of a new entry has no id and still clears the editor
     IF ls_entry IS INITIAL AND ls_arg-s_db-uuid IS NOT INITIAL.
@@ -278,7 +278,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       " the parse refuses a stored document that names a class other than
       " the S-RTTI ones - the entry is then not loaded
       TRY.
-          lr_preview = z2ui5_cl_utk_util_context=>xml_srtti_parse( ls_entry-result_data ).
+          lr_preview = /z2ui5/cl_utk_util_context=>xml_srtti_parse( ls_entry-result_data ).
 
           ASSIGN lr_preview->('title') TO <any>.
           ms_draft-s_preview-title = <any>.
@@ -289,14 +289,14 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
 
           ASSIGN lr_preview->('rtti_data') TO <any>.
-          lr_data = z2ui5_cl_utk_util_context=>xml_srtti_parse( <any> ).
-          ms_draft-s_preview-tab = z2ui5_cl_utk_util_context=>conv_copy_ref_data( lr_data ).
+          lr_data = /z2ui5/cl_utk_util_context=>xml_srtti_parse( <any> ).
+          ms_draft-s_preview-tab = /z2ui5/cl_utk_util_context=>conv_copy_ref_data( lr_data ).
 
           ASSIGN lr_preview->('rtti_data_back') TO <any>.
-          lr_data = z2ui5_cl_utk_util_context=>xml_srtti_parse( <any> ).
-          ms_draft-s_preview-tab_backup = z2ui5_cl_utk_util_context=>conv_copy_ref_data( lr_data ).
+          lr_data = /z2ui5/cl_utk_util_context=>xml_srtti_parse( <any> ).
+          ms_draft-s_preview-tab_backup = /z2ui5/cl_utk_util_context=>conv_copy_ref_data( lr_data ).
 
-        CATCH z2ui5_cx_utk_util_error INTO lx_parse.
+        CATCH /z2ui5/cx_utk_util_error INTO lx_parse.
           CLEAR: ms_draft-s_preview-tab, ms_draft-s_preview-tab_backup.
           client->message_box_display( text = lx_parse->get_text( )
                                        type = `error` ).
@@ -368,7 +368,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
     IF ms_draft-s_preview-search_field IS NOT INITIAL.
 
-      z2ui5_cl_utk_util_context=>itab_filter_by_val(
+      /z2ui5/cl_utk_util_context=>itab_filter_by_val(
         EXPORTING
           val = ms_draft-s_preview-search_field
         CHANGING
@@ -408,7 +408,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     <tab> = <tab2>.
     " the ranges too - left in place, the filter popup showed them again and
     " the next search applied them
-    ms_draft-s_preview-t_filter = z2ui5_cl_utk_util_context=>filter_get_multi_by_data( <tab> ).
+    ms_draft-s_preview-t_filter = /z2ui5/cl_utk_util_context=>filter_get_multi_by_data( <tab> ).
 
     ms_draft-s_preview-title = |Number of Rows: { lines( <tab> ) }|.
 
@@ -430,7 +430,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
     ENDIF.
     ASSIGN ms_draft-s_preview-tab->* TO <tab>.
 
-    z2ui5_cl_sql_export=>download_xlsx( client = client
+    /z2ui5/cl_sql_export=>download_xlsx( client = client
                                         val    = <tab> ).
 
   ENDMETHOD.
@@ -438,13 +438,13 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
   METHOD preview_view.
 
-    DATA lo_view_nested TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA lo_view_nested TYPE REF TO /z2ui5/cl_ui5_view_builder.
       FIELD-SYMBOLS <tab> TYPE table.
-      DATA tab TYPE REF TO z2ui5_cl_ui5_view_builder.
+      DATA tab TYPE REF TO /z2ui5/cl_ui5_view_builder.
       DATA lt_fields TYPE abap_component_tab.
-      DATA lo_columns TYPE REF TO z2ui5_cl_ui5_view_builder.
+      DATA lo_columns TYPE REF TO /z2ui5/cl_ui5_view_builder.
       DATA lv_field LIKE LINE OF lt_fields.
-    lo_view_nested = z2ui5_cl_ui5_view_builder=>factory(
+    lo_view_nested = /z2ui5/cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `xmlns` v = `sap.m`
             )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
@@ -493,7 +493,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
                   )->a( n = `icon` v = `sap-icon://excel-attachment`
                   )->a( n = `type` v = `Emphasized` ).
 
-      lt_fields = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_any( <tab> ).
+      lt_fields = /z2ui5/cl_utk_util_context=>rtti_get_t_attri_by_any( <tab> ).
 
       lo_columns = tab->ele( n = `columns` ns = `table` ).
       LOOP AT lt_fields INTO lv_field.
@@ -575,7 +575,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
     preview_view( ).
 
-    ms_draft-s_preview-t_filter = z2ui5_cl_utk_util_context=>filter_get_multi_by_data( <tab> ).
+    ms_draft-s_preview-t_filter = /z2ui5/cl_utk_util_context=>filter_get_multi_by_data( <tab> ).
     ms_draft-s_preview-title = |Number of Rows: { lines( <tab2> ) }|.
 
     history_db_save( ).
@@ -584,13 +584,13 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
 
   METHOD sql_on_run.
-        DATA ls_result TYPE z2ui5_cl_sql_query=>ty_s_result.
-        DATA lx_error TYPE REF TO z2ui5_cx_utk_util_error.
+        DATA ls_result TYPE /z2ui5/cl_sql_query=>ty_s_result.
+        DATA lx_error TYPE REF TO /z2ui5/cx_utk_util_error.
 
     TRY.
-        ls_result = z2ui5_cl_sql_query=>run( query    = ms_draft-sql_input
+        ls_result = /z2ui5/cl_sql_query=>run( query    = ms_draft-sql_input
                                                    max_rows = ms_draft-sql_max_rows ).
-      CATCH z2ui5_cx_utk_util_error INTO lx_error.
+      CATCH /z2ui5/cx_utk_util_error INTO lx_error.
         client->message_box_display( text = lx_error->get_text( )
                                      type = `error` ).
         RETURN.
@@ -618,7 +618,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD z2ui5_if_app~main.
+  METHOD /z2ui5/if_app~main.
           DATA temp10 TYPE string_table.
         DATA x TYPE REF TO cx_root.
     TRY.
@@ -627,7 +627,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
         IF client->check_on_init( ) IS NOT INITIAL.
 
-          client->view_display( z2ui5_cl_ui5_view_builder=>factory(
+          client->view_display( /z2ui5/cl_ui5_view_builder=>factory(
             )->ele( n = `View` ns = `mvc`
             )->a( n = `xmlns` v = `sap.m`
             )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
@@ -641,7 +641,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
           INSERT `START` INTO TABLE temp10.
           INSERT `0` INTO TABLE temp10.
           client->follow_up_action(
-              val   = z2ui5_if_client=>cs_event-start_timer
+              val   = /z2ui5/if_client=>cs_event-start_timer
               t_arg = temp10 ).
 
           RETURN.
@@ -655,15 +655,15 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
         z2ui5_on_event( ).
 
       CATCH cx_root INTO x.
-        client->nav_app_call( z2ui5_cl_utk_pop_error=>factory( x ) ).
+        client->nav_app_call( /z2ui5/cl_utk_pop_error=>factory( x ) ).
     ENDTRY.
   ENDMETHOD.
 
 
   METHOD z2ui5_on_callback.
-        DATA temp12 TYPE REF TO z2ui5_cl_utk_pop_confirm.
+        DATA temp12 TYPE REF TO /z2ui5/cl_utk_pop_confirm.
         DATA lo_popup_confirm LIKE temp12.
-        DATA temp13 TYPE REF TO z2ui5_cl_utk_pop_filter.
+        DATA temp13 TYPE REF TO /z2ui5/cl_utk_pop_filter.
         DATA lo_popup_range LIKE temp13.
 
     TRY.
@@ -697,13 +697,13 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
   METHOD z2ui5_on_callback_pop_confirm.
 
     " Cancel keeps the history
-    IF    io_popup->z2ui5_if_app~id_app <> ms_control-callback_pop_history_clear
+    IF    io_popup->/z2ui5/if_app~id_app <> ms_control-callback_pop_history_clear
        OR io_popup->result( ) = abap_false.
       RETURN.
     ENDIF.
 
     CLEAR ms_draft-history_tab.
-    z2ui5_cl_sql_history_api=>db_delete( ).
+    /z2ui5/cl_sql_history_api=>db_delete( ).
     client->message_toast_display( `All entries successfully deleted from database` ).
 
   ENDMETHOD.
@@ -716,7 +716,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
         z2ui5_on_init_set_app( ).
 
       WHEN `PREVIEW_FILTER`.
-        client->nav_app_call( z2ui5_cl_utk_pop_filter=>factory( ms_draft-s_preview-t_filter ) ).
+        client->nav_app_call( /z2ui5/cl_utk_pop_filter=>factory( ms_draft-s_preview-t_filter ) ).
 
       WHEN `PREVIEW_CLEAR_FILTER`.
         preview_on_filter_clear( ).
@@ -764,13 +764,13 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
   METHOD z2ui5_view_display.
 
-    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
-    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
-    DATA cont_main TYPE REF TO z2ui5_cl_ui5_view_builder.
-    DATA cont_sub TYPE REF TO z2ui5_cl_ui5_view_builder.
-    DATA view_sql TYPE REF TO z2ui5_cl_ui5_view_builder.
-    DATA view_history TYPE REF TO z2ui5_cl_ui5_view_builder.
-    view = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    DATA page TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    DATA cont_main TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    DATA cont_sub TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    DATA view_sql TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    DATA view_history TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    view = /z2ui5/cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `xmlns` v = `sap.m`
             )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`

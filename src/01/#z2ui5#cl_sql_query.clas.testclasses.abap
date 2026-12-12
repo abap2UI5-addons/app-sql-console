@@ -1,5 +1,5 @@
 CLASS ltcl_parser DEFINITION DEFERRED.
-CLASS z2ui5_cl_sql_query DEFINITION LOCAL FRIENDS ltcl_parser.
+CLASS /z2ui5/cl_sql_query DEFINITION LOCAL FRIENDS ltcl_parser.
 
 CLASS ltcl_parser DEFINITION FINAL FOR TESTING
   DURATION SHORT
@@ -52,14 +52,14 @@ CLASS ltcl_parser IMPLEMENTATION.
                      `  FROM   t100  ` && cl_abap_char_utilities=>newline &&
                      `WHERE sprsl = 'E'`.
 
-    cl_abap_unit_assert=>assert_equals( act = z2ui5_cl_sql_query=>normalize( lv_query )
+    cl_abap_unit_assert=>assert_equals( act = /z2ui5/cl_sql_query=>normalize( lv_query )
                                         exp = `SELECT * FROM t100 WHERE sprsl = 'E'` ).
 
   ENDMETHOD.
 
   METHOD parse_simple.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp1> LIKE LINE OF lt_clauses.
     DATA temp2 LIKE sy-tabix.
     FIELD-SYMBOLS <temp3> LIKE LINE OF lt_clauses.
@@ -68,7 +68,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     DATA temp6 LIKE sy-tabix.
     FIELD-SYMBOLS <temp7> LIKE LINE OF lt_clauses.
     DATA temp8 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( query    = `select carrid connid from spfli`
+    lt_clauses = /z2ui5/cl_sql_query=>parse( query    = `select carrid connid from spfli`
                                                   max_rows = 100 ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_clauses )
@@ -109,7 +109,7 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_all_clauses.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp9> LIKE LINE OF lt_clauses.
     DATA temp10 LIKE sy-tabix.
     FIELD-SYMBOLS <temp11> LIKE LINE OF lt_clauses.
@@ -122,7 +122,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     DATA temp18 LIKE sy-tabix.
     FIELD-SYMBOLS <temp19> LIKE LINE OF lt_clauses.
     DATA temp20 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `select carrid from spfli where carrid = 'AA' group by carrid having count( * ) > 1 order by carrid` ).
 
     temp10 = sy-tabix.
@@ -178,12 +178,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_single.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp21> LIKE LINE OF lt_clauses.
     DATA temp22 LIKE sy-tabix.
     FIELD-SYMBOLS <temp23> LIKE LINE OF lt_clauses.
     DATA temp24 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( query    = `SELECT SINGLE carrid FROM spfli`
+    lt_clauses = /z2ui5/cl_sql_query=>parse( query    = `SELECT SINGLE carrid FROM spfli`
                                                   max_rows = 100 ).
 
     temp22 = sy-tabix.
@@ -207,12 +207,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_distinct.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp25> LIKE LINE OF lt_clauses.
     DATA temp26 LIKE sy-tabix.
     FIELD-SYMBOLS <temp27> LIKE LINE OF lt_clauses.
     DATA temp28 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( `SELECT DISTINCT carrid FROM spfli` ).
+    lt_clauses = /z2ui5/cl_sql_query=>parse( `SELECT DISTINCT carrid FROM spfli` ).
 
     temp26 = sy-tabix.
     READ TABLE lt_clauses INDEX 1 ASSIGNING <temp25>.
@@ -235,12 +235,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_up_to_rows.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp29> LIKE LINE OF lt_clauses.
     DATA temp30 LIKE sy-tabix.
     FIELD-SYMBOLS <temp31> LIKE LINE OF lt_clauses.
     DATA temp32 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 42 ROWS`
+    lt_clauses = /z2ui5/cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 42 ROWS`
                                                   max_rows = 100 ).
 
     temp30 = sy-tabix.
@@ -264,12 +264,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_removes_into.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp33> LIKE LINE OF lt_clauses.
     DATA temp34 LIKE sy-tabix.
     FIELD-SYMBOLS <temp35> LIKE LINE OF lt_clauses.
     DATA temp36 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( `SELECT * FROM t100 INTO TABLE @lt_result WHERE sprsl = 'E'` ).
+    lt_clauses = /z2ui5/cl_sql_query=>parse( `SELECT * FROM t100 INTO TABLE @lt_result WHERE sprsl = 'E'` ).
 
     temp34 = sy-tabix.
     READ TABLE lt_clauses INDEX 1 ASSIGNING <temp33>.
@@ -292,14 +292,14 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_union.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp37> LIKE LINE OF lt_clauses.
     DATA temp38 LIKE sy-tabix.
     FIELD-SYMBOLS <temp39> LIKE LINE OF lt_clauses.
     DATA temp40 LIKE sy-tabix.
     FIELD-SYMBOLS <temp41> LIKE LINE OF lt_clauses.
     DATA temp42 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( `SELECT carrid FROM spfli UNION SELECT carrid FROM scarr` ).
+    lt_clauses = /z2ui5/cl_sql_query=>parse( `SELECT carrid FROM spfli UNION SELECT carrid FROM scarr` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_clauses )
                                         exp = 2 ).
@@ -332,10 +332,10 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_order_by_descending.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp43> LIKE LINE OF lt_clauses.
     DATA temp44 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( `SELECT * FROM spfli ORDER BY carrid connid DESCENDING` ).
+    lt_clauses = /z2ui5/cl_sql_query=>parse( `SELECT * FROM spfli ORDER BY carrid connid DESCENDING` ).
 
     temp44 = sy-tabix.
     READ TABLE lt_clauses INDEX 1 ASSIGNING <temp43>.
@@ -351,9 +351,9 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD parse_no_select_raises.
 
     TRY.
-        z2ui5_cl_sql_query=>parse( `DELETE FROM t100` ).
+        /z2ui5/cl_sql_query=>parse( `DELETE FROM t100` ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_utk_util_error ##NO_HANDLER.
+      CATCH /z2ui5/cx_utk_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -361,21 +361,21 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD parse_no_from_raises.
 
     TRY.
-        z2ui5_cl_sql_query=>parse( `SELECT carrid` ).
+        /z2ui5/cl_sql_query=>parse( `SELECT carrid` ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_utk_util_error ##NO_HANDLER.
+      CATCH /z2ui5/cx_utk_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
 
   METHOD sources_single_table.
 
-    DATA lt_source TYPE z2ui5_cl_sql_query=>ty_t_source.
+    DATA lt_source TYPE /z2ui5/cl_sql_query=>ty_t_source.
     FIELD-SYMBOLS <temp45> LIKE LINE OF lt_source.
     DATA temp46 LIKE sy-tabix.
     FIELD-SYMBOLS <temp47> LIKE LINE OF lt_source.
     DATA temp48 LIKE sy-tabix.
-    lt_source = z2ui5_cl_sql_query=>get_sources( `t100` ).
+    lt_source = /z2ui5/cl_sql_query=>get_sources( `t100` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_source )
                                         exp = 1 ).
@@ -400,7 +400,7 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD sources_join_with_alias.
 
-    DATA lt_source TYPE z2ui5_cl_sql_query=>ty_t_source.
+    DATA lt_source TYPE /z2ui5/cl_sql_query=>ty_t_source.
     FIELD-SYMBOLS <temp49> LIKE LINE OF lt_source.
     DATA temp50 LIKE sy-tabix.
     FIELD-SYMBOLS <temp51> LIKE LINE OF lt_source.
@@ -409,7 +409,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     DATA temp54 LIKE sy-tabix.
     FIELD-SYMBOLS <temp55> LIKE LINE OF lt_source.
     DATA temp56 LIKE sy-tabix.
-    lt_source = z2ui5_cl_sql_query=>get_sources(
+    lt_source = /z2ui5/cl_sql_query=>get_sources(
         `spfli AS a INNER JOIN scarr AS b ON a~carrid = b~carrid` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_source )
@@ -451,12 +451,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD sources_join_without_alias.
 
-    DATA lt_source TYPE z2ui5_cl_sql_query=>ty_t_source.
+    DATA lt_source TYPE /z2ui5/cl_sql_query=>ty_t_source.
     FIELD-SYMBOLS <temp57> LIKE LINE OF lt_source.
     DATA temp58 LIKE sy-tabix.
     FIELD-SYMBOLS <temp59> LIKE LINE OF lt_source.
     DATA temp60 LIKE sy-tabix.
-    lt_source = z2ui5_cl_sql_query=>get_sources(
+    lt_source = /z2ui5/cl_sql_query=>get_sources(
         `spfli LEFT OUTER JOIN scarr ON spfli~carrid = scarr~carrid` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_source )
@@ -484,12 +484,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
     " a field without a table prefix, renamed with AS - the column was
     " looked up as `HANDLE AS H` and the query refused
-    DATA ls_result TYPE z2ui5_cl_sql_query=>ty_s_result.
+    DATA ls_result TYPE /z2ui5/cl_sql_query=>ty_s_result.
     FIELD-SYMBOLS <temp61> LIKE LINE OF ls_result-fieldlist.
     DATA temp62 LIKE sy-tabix.
     FIELD-SYMBOLS <temp63> LIKE LINE OF ls_result-fieldlist.
     DATA temp64 LIKE sy-tabix.
-    ls_result = z2ui5_cl_sql_query=>run( `SELECT handle AS h FROM z2ui5_utk4` ).
+    ls_result = /z2ui5/cl_sql_query=>run( `SELECT handle AS h FROM z2ui5_utk4` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( ls_result-fieldlist )
                                         exp = 1 ).
@@ -516,10 +516,10 @@ CLASS ltcl_parser IMPLEMENTATION.
 
     " literals keep their case - upper-casing the whole select list
     " turned 'lh' into 'LH' and changed both comparison and output
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp65> LIKE LINE OF lt_clauses.
     DATA temp66 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT CASE WHEN carrid = 'lh' THEN 'Lufthansa' ELSE 'other' END AS name FROM scarr` ).
 
     temp66 = sy-tabix.
@@ -535,12 +535,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_where_literal.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp67> LIKE LINE OF lt_clauses.
     DATA temp68 LIKE sy-tabix.
     FIELD-SYMBOLS <temp69> LIKE LINE OF lt_clauses.
     DATA temp70 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( `SELECT * FROM scarr WHERE carrname = 'Lufthansa'` ).
+    lt_clauses = /z2ui5/cl_sql_query=>parse( `SELECT * FROM scarr WHERE carrname = 'Lufthansa'` ).
 
     temp68 = sy-tabix.
     READ TABLE lt_clauses INDEX 1 ASSIGNING <temp67>.
@@ -552,7 +552,7 @@ CLASS ltcl_parser IMPLEMENTATION.
                                         exp = `carrname = 'Lufthansa'` ).
 
     " blanks inside a literal are content, not layout
-    lt_clauses = z2ui5_cl_sql_query=>parse( `SELECT * FROM scarr WHERE carrname = 'Air  Berlin '` ).
+    lt_clauses = /z2ui5/cl_sql_query=>parse( `SELECT * FROM scarr WHERE carrname = 'Air  Berlin '` ).
 
     temp70 = sy-tabix.
     READ TABLE lt_clauses INDEX 1 ASSIGNING <temp69>.
@@ -567,12 +567,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_escaped_quote.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp71> LIKE LINE OF lt_clauses.
     DATA temp72 LIKE sy-tabix.
     FIELD-SYMBOLS <temp73> LIKE LINE OF lt_clauses.
     DATA temp74 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT CASE WHEN uname = 'o''neil' THEN 'it''s me' ELSE 'no' END AS n FROM z2ui5_utk4 WHERE uname <> 'O''Neil'` ).
 
     temp72 = sy-tabix.
@@ -596,7 +596,7 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_mixed_case_identifiers.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp75> LIKE LINE OF lt_clauses.
     DATA temp76 LIKE sy-tabix.
     FIELD-SYMBOLS <temp77> LIKE LINE OF lt_clauses.
@@ -605,7 +605,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     DATA temp80 LIKE sy-tabix.
     FIELD-SYMBOLS <temp81> LIKE LINE OF lt_clauses.
     DATA temp82 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SeLeCt CarrId, CaSe WhEn CarrId = 'lh' ThEn 'x' EnD As Nm FrOm sCaRr As s GrOuP By CarrId OrDeR By CarrId` ).
 
     temp76 = sy-tabix.
@@ -646,13 +646,13 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD target_case_literal_comma.
 
     " a comma or a double blank inside a literal is not a separator
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
-    DATA ls_target TYPE z2ui5_cl_sql_query=>ty_s_target.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
+    DATA ls_target TYPE /z2ui5/cl_sql_query=>ty_s_target.
     FIELD-SYMBOLS <temp1> LIKE LINE OF lt_clauses.
     DATA temp2 LIKE sy-tabix.
     FIELD-SYMBOLS <temp83> LIKE LINE OF ls_target-fieldlist.
     DATA temp84 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT CASE WHEN uname = 'a, b' THEN 'x  y' ELSE 'end' END AS n FROM z2ui5_utk4` ).
     temp2 = sy-tabix.
     READ TABLE lt_clauses INDEX 1 ASSIGNING <temp1>.
@@ -660,7 +660,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     IF sy-subrc <> 0.
       ASSERT 1 = 0.
     ENDIF.
-    ls_target = z2ui5_cl_sql_query=>build_target( <temp1> ).
+    ls_target = /z2ui5/cl_sql_query=>build_target( <temp1> ).
 
     cl_abap_unit_assert=>assert_equals( act = ls_target-select_list
                                         exp = `CASE WHEN UNAME = 'a, b' THEN 'x  y' ELSE 'end' END AS N` ).
@@ -680,14 +680,14 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD keyword_in_where_literal.
 
     " a clause keyword inside a literal does not end the clause
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp85> LIKE LINE OF lt_clauses.
     DATA temp86 LIKE sy-tabix.
     FIELD-SYMBOLS <temp87> LIKE LINE OF lt_clauses.
     DATA temp88 LIKE sy-tabix.
     FIELD-SYMBOLS <temp89> LIKE LINE OF lt_clauses.
     DATA temp90 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT * FROM scarr WHERE carrname = ' from ' OR carrname = 'x ORDER BY y' ORDER BY carrid` ).
 
     temp86 = sy-tabix.
@@ -719,14 +719,14 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD keyword_in_select_literal.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp91> LIKE LINE OF lt_clauses.
     DATA temp92 LIKE sy-tabix.
     FIELD-SYMBOLS <temp93> LIKE LINE OF lt_clauses.
     DATA temp94 LIKE sy-tabix.
     FIELD-SYMBOLS <temp95> LIKE LINE OF lt_clauses.
     DATA temp96 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT CASE WHEN carrid = 'lh' THEN 'from x' ELSE ' FROM y WHERE ' END AS n FROM scarr WHERE carrid = 'LH'` ).
 
     temp92 = sy-tabix.
@@ -758,7 +758,7 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD keyword_in_having_literal.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp97> LIKE LINE OF lt_clauses.
     DATA temp98 LIKE sy-tabix.
     FIELD-SYMBOLS <temp99> LIKE LINE OF lt_clauses.
@@ -771,7 +771,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     DATA temp106 LIKE sy-tabix.
     FIELD-SYMBOLS <temp107> LIKE LINE OF lt_clauses.
     DATA temp108 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT carrid FROM spfli GROUP BY carrid HAVING max( cityfrom ) <> ' where ' ORDER BY carrid` ).
 
     temp98 = sy-tabix.
@@ -806,7 +806,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = <temp103>-order_by
                                         exp = `CARRID` ).
 
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT carrid FROM spfli GROUP BY carrid HAVING max( cityto ) <> ' order by x ' ORDER BY carrid DESCENDING` ).
 
     temp106 = sy-tabix.
@@ -830,12 +830,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD union_in_literal.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp109> LIKE LINE OF lt_clauses.
     DATA temp110 LIKE sy-tabix.
     FIELD-SYMBOLS <temp111> LIKE LINE OF lt_clauses.
     DATA temp112 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT carrid FROM scarr WHERE carrname = 'a UNION SELECT b' UNION SELECT carrid FROM spfli` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_clauses )
@@ -861,12 +861,12 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD up_to_into_in_literal.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp113> LIKE LINE OF lt_clauses.
     DATA temp114 LIKE sy-tabix.
     FIELD-SYMBOLS <temp115> LIKE LINE OF lt_clauses.
     DATA temp116 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( query    = `SELECT * FROM scarr WHERE carrname = 'up to 5 rows into x'`
+    lt_clauses = /z2ui5/cl_sql_query=>parse( query    = `SELECT * FROM scarr WHERE carrname = 'up to 5 rows into x'`
                                                   max_rows = 100 ).
 
     temp114 = sy-tabix.
@@ -891,10 +891,10 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD up_to_rows_capped.
 
     " a larger UP TO overrode the cap of the console
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp117> LIKE LINE OF lt_clauses.
     DATA temp118 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 1000 ROWS`
+    lt_clauses = /z2ui5/cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 1000 ROWS`
                                                   max_rows = 100 ).
 
     temp118 = sy-tabix.
@@ -911,10 +911,10 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD up_to_zero_rows_capped.
 
     " UP TO 0 ROWS read every row of the table
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp119> LIKE LINE OF lt_clauses.
     DATA temp120 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 0 ROWS`
+    lt_clauses = /z2ui5/cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 0 ROWS`
                                                   max_rows = 100 ).
 
     temp120 = sy-tabix.
@@ -931,10 +931,10 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD up_to_rows_too_large.
 
     TRY.
-        z2ui5_cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 99999999999 ROWS`
+        /z2ui5/cl_sql_query=>parse( query    = `SELECT * FROM t100 UP TO 99999999999 ROWS`
                                    max_rows = 100 ).
         cl_abap_unit_assert=>fail( `a row count beyond type i must raise` ).
-      CATCH z2ui5_cx_utk_util_error ##NO_HANDLER.
+      CATCH /z2ui5/cx_utk_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -942,14 +942,14 @@ CLASS ltcl_parser IMPLEMENTATION.
   METHOD parse_union_all.
 
     " UNION ALL SELECT was not split - the whole text was one segment
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp121> LIKE LINE OF lt_clauses.
     DATA temp122 LIKE sy-tabix.
     FIELD-SYMBOLS <temp123> LIKE LINE OF lt_clauses.
     DATA temp124 LIKE sy-tabix.
     FIELD-SYMBOLS <temp125> LIKE LINE OF lt_clauses.
     DATA temp126 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse( `SELECT carrid FROM spfli UNION ALL SELECT carrid FROM scarr` ).
+    lt_clauses = /z2ui5/cl_sql_query=>parse( `SELECT carrid FROM spfli UNION ALL SELECT carrid FROM scarr` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_clauses )
                                         exp = 2 ).
@@ -982,7 +982,7 @@ CLASS ltcl_parser IMPLEMENTATION.
 
   METHOD parse_union_distinct.
 
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     FIELD-SYMBOLS <temp127> LIKE LINE OF lt_clauses.
     DATA temp128 LIKE sy-tabix.
     FIELD-SYMBOLS <temp129> LIKE LINE OF lt_clauses.
@@ -991,7 +991,7 @@ CLASS ltcl_parser IMPLEMENTATION.
     DATA temp132 LIKE sy-tabix.
     FIELD-SYMBOLS <temp133> LIKE LINE OF lt_clauses.
     DATA temp134 LIKE sy-tabix.
-    lt_clauses = z2ui5_cl_sql_query=>parse(
+    lt_clauses = /z2ui5/cl_sql_query=>parse(
         `SELECT carrid FROM spfli UNION DISTINCT SELECT carrid FROM scarr union select carrid from sflight` ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( lt_clauses )
@@ -1043,7 +1043,7 @@ DATA lt_data TYPE temp1.
 
     DATA temp135 LIKE lt_data.
     DATA temp136 LIKE LINE OF temp135.
-    DATA temp137 TYPE z2ui5_cl_sql_query=>ty_t_fieldlist.
+    DATA temp137 TYPE /z2ui5/cl_sql_query=>ty_t_fieldlist.
     DATA temp138 LIKE LINE OF temp137.
     DATA lt_exp LIKE lt_data.
     DATA temp139 LIKE lt_exp.
@@ -1073,7 +1073,7 @@ DATA lt_data TYPE temp1.
     temp138-field = `F000002`.
     temp138-ref_field = `CONNID`.
     INSERT temp138 INTO TABLE temp137.
-    z2ui5_cl_sql_query=>delete_duplicates(
+    /z2ui5/cl_sql_query=>delete_duplicates(
       EXPORTING it_fieldlist = temp137
       CHANGING  ct_data      = lt_data ).
 
@@ -1106,9 +1106,9 @@ DATA lt_data TYPE temp2.
 
     DATA temp141 LIKE lt_data.
     DATA temp142 LIKE LINE OF temp141.
-    DATA temp143 TYPE z2ui5_cl_sql_query=>ty_t_fieldlist.
+    DATA temp143 TYPE /z2ui5/cl_sql_query=>ty_t_fieldlist.
     DATA temp144 LIKE LINE OF temp143.
-    DATA lt_order TYPE z2ui5_cl_sql_query=>ty_t_order.
+    DATA lt_order TYPE /z2ui5/cl_sql_query=>ty_t_order.
     DATA lt_exp LIKE lt_data.
     DATA temp145 LIKE lt_exp.
     DATA temp146 LIKE LINE OF temp145.
@@ -1135,10 +1135,10 @@ DATA lt_data TYPE temp2.
     temp144-field = `F000002`.
     temp144-ref_field = `NUM`.
     INSERT temp144 INTO TABLE temp143.
-    lt_order = z2ui5_cl_sql_query=>get_order(
+    lt_order = /z2ui5/cl_sql_query=>get_order(
         order_by     = `A~CARRID DESCENDING, NUM`
         it_fieldlist = temp143 ).
-    z2ui5_cl_sql_query=>sort_rows( EXPORTING it_order = lt_order
+    /z2ui5/cl_sql_query=>sort_rows( EXPORTING it_order = lt_order
                                    CHANGING  ct_data  = lt_data ).
 
     CLEAR temp145.
@@ -1161,7 +1161,7 @@ DATA lt_data TYPE temp2.
   ENDMETHOD.
 
   METHOD union_order_by_unknown.
-        DATA temp147 TYPE z2ui5_cl_sql_query=>ty_t_fieldlist.
+        DATA temp147 TYPE /z2ui5/cl_sql_query=>ty_t_fieldlist.
         DATA temp148 LIKE LINE OF temp147.
 
     TRY.
@@ -1169,10 +1169,10 @@ DATA lt_data TYPE temp2.
         temp148-field = `F000001`.
         temp148-ref_field = `CARRID`.
         INSERT temp148 INTO TABLE temp147.
-        z2ui5_cl_sql_query=>get_order( order_by     = `CONNID`
+        /z2ui5/cl_sql_query=>get_order( order_by     = `CONNID`
                                        it_fieldlist = temp147 ).
         cl_abap_unit_assert=>fail( `ORDER BY a column outside the result must raise` ).
-      CATCH z2ui5_cx_utk_util_error ##NO_HANDLER.
+      CATCH /z2ui5/cx_utk_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -1181,10 +1181,10 @@ DATA lt_data TYPE temp2.
 
     " the ORDER BY of a segment in the middle sorted that segment only
     TRY.
-        z2ui5_cl_sql_query=>run(
+        /z2ui5/cl_sql_query=>run(
             `SELECT handle FROM z2ui5_utk4 ORDER BY handle UNION SELECT handle FROM z2ui5_utk4` ).
         cl_abap_unit_assert=>fail( `ORDER BY before the last SELECT of a UNION must raise` ).
-      CATCH z2ui5_cx_utk_util_error ##NO_HANDLER.
+      CATCH /z2ui5/cx_utk_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.
@@ -1215,12 +1215,12 @@ ENDCLASS.
 CLASS ltcl_srtti IMPLEMENTATION.
 
   METHOD assert_refused.
-        DATA lx TYPE REF TO z2ui5_cx_utk_util_error.
+        DATA lx TYPE REF TO /z2ui5/cx_utk_util_error.
 
     TRY.
-        z2ui5_cl_utk_util_context=>xml_srtti_parse( val ).
+        /z2ui5/cl_utk_util_context=>xml_srtti_parse( val ).
         cl_abap_unit_assert=>fail( `the document must be refused` ).
-      CATCH z2ui5_cx_utk_util_error INTO lx.
+      CATCH /z2ui5/cx_utk_util_error INTO lx.
         " by the class check - not by a transformation that already ran
         cl_abap_unit_assert=>assert_char_cp( act = lx->get_text( )
                                              exp = `*not part of S-RTTI*` ).
@@ -1239,8 +1239,8 @@ CLASS ltcl_srtti IMPLEMENTATION.
     INSERT `B` INTO TABLE temp149.
     lt_data = temp149.
 
-    lr_back = z2ui5_cl_utk_util_context=>xml_srtti_parse(
-        z2ui5_cl_utk_util_context=>xml_srtti_stringify( lt_data ) ).
+    lr_back = /z2ui5/cl_utk_util_context=>xml_srtti_parse(
+        /z2ui5/cl_utk_util_context=>xml_srtti_stringify( lt_data ) ).
 
     ASSIGN lr_back->* TO <back>.
     cl_abap_unit_assert=>assert_equals( exp = lt_data
@@ -1251,7 +1251,7 @@ CLASS ltcl_srtti IMPLEMENTATION.
   METHOD refuses_other_class.
 
     " the same document, its S-RTTI objects named as objects of another class
-    DATA lo_srtti TYPE REF TO z2ui5_cl_utk_srt_type.
+    DATA lo_srtti TYPE REF TO /z2ui5/cl_utk_srt_type.
     DATA temp151 TYPE REF TO cl_abap_refdescr.
     DATA lo_ref LIKE temp151.
     DATA lv_class TYPE string.
@@ -1264,7 +1264,7 @@ CLASS ltcl_srtti IMPLEMENTATION.
     lv_class = lo_ref->get_referenced_type( )->get_relative_name( ).
     " the classes stringify writes: the original S-RTTI where a system has it
     " installed, else ui-toolkit's copy
-    IF z2ui5_cl_utk_util_context=>rtti_check_class_exists( `ZCL_SRTTI_TYPEDESCR` ) = abap_true.
+    IF /z2ui5/cl_utk_util_context=>rtti_check_class_exists( `ZCL_SRTTI_TYPEDESCR` ) = abap_true.
       temp152 = `ZCL_SRTTI_`.
     ELSE.
       temp152 = substring( val = lv_class
@@ -1274,7 +1274,7 @@ len = strlen( lv_class ) - strlen( `TYPE` ) ).
 
     CLEAR temp153.
     INSERT `A` INTO TABLE temp153.
-    lv_xml = z2ui5_cl_utk_util_context=>xml_srtti_stringify( temp153 ).
+    lv_xml = /z2ui5/cl_utk_util_context=>xml_srtti_stringify( temp153 ).
     cl_abap_unit_assert=>assert_char_cp( act = to_upper( lv_xml )
                                          exp = |*{ lv_prefix }*| ).
     REPLACE ALL OCCURRENCES OF lv_prefix IN lv_xml WITH `ZCL_OTHER_` IGNORING CASE.
@@ -1319,7 +1319,7 @@ CLASS ltcl_history DEFINITION FINAL FOR TESTING
   RISK LEVEL DANGEROUS.
 
   PRIVATE SECTION.
-    DATA mt_saved TYPE z2ui5_cl_utk_util_db=>ty_t_db.
+    DATA mt_saved TYPE /z2ui5/cl_utk_util_db=>ty_t_db.
 
     METHODS setup.
     METHODS teardown.
@@ -1333,7 +1333,7 @@ CLASS ltcl_history DEFINITION FINAL FOR TESTING
       IMPORTING
         val           TYPE i
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_sql_history_api=>ty_s_entry.
+        VALUE(result) TYPE /z2ui5/cl_sql_history_api=>ty_s_entry.
 
 ENDCLASS.
 
@@ -1342,17 +1342,17 @@ CLASS ltcl_history IMPLEMENTATION.
 
   METHOD setup.
 
-    mt_saved = z2ui5_cl_utk_util_db=>load_multi_by_handle( uname  = sy-uname
-                                                       handle = z2ui5_cl_sql_history_api=>c_handle_history ).
-    z2ui5_cl_sql_history_api=>db_delete( ).
+    mt_saved = /z2ui5/cl_utk_util_db=>load_multi_by_handle( uname  = sy-uname
+                                                       handle = /z2ui5/cl_sql_history_api=>c_handle_history ).
+    /z2ui5/cl_sql_history_api=>db_delete( ).
 
   ENDMETHOD.
 
   METHOD teardown.
 
-    z2ui5_cl_sql_history_api=>db_delete( ).
+    /z2ui5/cl_sql_history_api=>db_delete( ).
     IF mt_saved IS NOT INITIAL.
-      MODIFY z2ui5_utk4 FROM TABLE mt_saved.
+      MODIFY /z2ui5/utk4 FROM TABLE mt_saved.
       COMMIT WORK AND WAIT.
     ENDIF.
 
@@ -1372,16 +1372,16 @@ CLASS ltcl_history IMPLEMENTATION.
 
   METHOD list_without_result.
 
-    DATA ls_entry TYPE z2ui5_cl_sql_history_api=>ty_s_entry.
-    DATA lt_list TYPE z2ui5_cl_sql_history_api=>ty_t_entry.
+    DATA ls_entry TYPE /z2ui5/cl_sql_history_api=>ty_s_entry.
+    DATA lt_list TYPE /z2ui5/cl_sql_history_api=>ty_t_entry.
     FIELD-SYMBOLS <temp155> LIKE LINE OF lt_list.
     DATA temp156 LIKE sy-tabix.
     FIELD-SYMBOLS <temp157> LIKE LINE OF lt_list.
     DATA temp158 LIKE sy-tabix.
     ls_entry = entry( 1 ).
-    z2ui5_cl_sql_history_api=>db_create( ls_entry ).
+    /z2ui5/cl_sql_history_api=>db_create( ls_entry ).
 
-    lt_list = z2ui5_cl_sql_history_api=>db_read_multi_by_user( ).
+    lt_list = /z2ui5/cl_sql_history_api=>db_read_multi_by_user( ).
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = lines( lt_list ) ).
     temp156 = sy-tabix.
@@ -1402,25 +1402,25 @@ CLASS ltcl_history IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals(
         exp = ls_entry-result_data
-        act = z2ui5_cl_sql_history_api=>db_read_by_id( ls_entry-uuid )-result_data ).
+        act = /z2ui5/cl_sql_history_api=>db_read_by_id( ls_entry-uuid )-result_data ).
 
   ENDMETHOD.
 
   METHOD reads_single_document.
 
     " an entry written before the result got a document of its own
-    DATA ls_entry TYPE z2ui5_cl_sql_history_api=>ty_s_entry.
-    DATA lt_list TYPE z2ui5_cl_sql_history_api=>ty_t_entry.
+    DATA ls_entry TYPE /z2ui5/cl_sql_history_api=>ty_s_entry.
+    DATA lt_list TYPE /z2ui5/cl_sql_history_api=>ty_t_entry.
     FIELD-SYMBOLS <temp159> LIKE LINE OF lt_list.
     DATA temp160 LIKE sy-tabix.
     ls_entry = entry( 2 ).
     ls_entry-uname = sy-uname.
-    z2ui5_cl_utk_util_db=>save( uname   = sy-uname
-                            handle  = z2ui5_cl_sql_history_api=>c_handle_history
+    /z2ui5/cl_utk_util_db=>save( uname   = sy-uname
+                            handle  = /z2ui5/cl_sql_history_api=>c_handle_history
                             handle2 = ls_entry-uuid
                             data    = ls_entry ).
 
-    lt_list = z2ui5_cl_sql_history_api=>db_read_multi_by_user( ).
+    lt_list = /z2ui5/cl_sql_history_api=>db_read_multi_by_user( ).
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = lines( lt_list ) ).
     temp160 = sy-tabix.
@@ -1433,27 +1433,27 @@ CLASS ltcl_history IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals(
         exp = ls_entry-result_data
-        act = z2ui5_cl_sql_history_api=>db_read_by_id( ls_entry-uuid )-result_data ).
+        act = /z2ui5/cl_sql_history_api=>db_read_by_id( ls_entry-uuid )-result_data ).
 
   ENDMETHOD.
 
   METHOD keeps_newest_entries.
 
     DATA lv_count TYPE i.
-    DATA lt_list TYPE z2ui5_cl_sql_history_api=>ty_t_entry.
-    DATA lv_oldest TYPE z2ui5_cl_sql_history_api=>ty_s_entry-uuid.
-    DATA lv_newest TYPE z2ui5_cl_sql_history_api=>ty_s_entry-uuid.
+    DATA lt_list TYPE /z2ui5/cl_sql_history_api=>ty_t_entry.
+    DATA lv_oldest TYPE /z2ui5/cl_sql_history_api=>ty_s_entry-uuid.
+    DATA lv_newest TYPE /z2ui5/cl_sql_history_api=>ty_s_entry-uuid.
     DATA temp1 TYPE xsdboolean.
     DATA temp3 LIKE sy-subrc.
     DATA temp2 TYPE xsdboolean.
     DATA temp4 LIKE sy-subrc.
-    lv_count = z2ui5_cl_sql_history_api=>c_history_max + 1.
+    lv_count = /z2ui5/cl_sql_history_api=>c_history_max + 1.
     DO lv_count TIMES.
-      z2ui5_cl_sql_history_api=>db_create( entry( sy-index ) ).
+      /z2ui5/cl_sql_history_api=>db_create( entry( sy-index ) ).
     ENDDO.
 
-    lt_list = z2ui5_cl_sql_history_api=>db_read_multi_by_user( ).
-    cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_sql_history_api=>c_history_max
+    lt_list = /z2ui5/cl_sql_history_api=>db_read_multi_by_user( ).
+    cl_abap_unit_assert=>assert_equals( exp = /z2ui5/cl_sql_history_api=>c_history_max
                                         act = lines( lt_list ) ).
     " the oldest went, with its result
     lv_oldest = entry( 1 )-uuid.
@@ -1462,7 +1462,7 @@ CLASS ltcl_history IMPLEMENTATION.
     temp3 = sy-subrc.
     temp1 = boolc( temp3 = 0 ).
     cl_abap_unit_assert=>assert_false( temp1 ).
-    cl_abap_unit_assert=>assert_initial( z2ui5_cl_sql_history_api=>db_read_by_id( lv_oldest ) ).
+    cl_abap_unit_assert=>assert_initial( /z2ui5/cl_sql_history_api=>db_read_by_id( lv_oldest ) ).
     READ TABLE lt_list WITH KEY uuid = lv_newest TRANSPORTING NO FIELDS.
     temp4 = sy-subrc.
     temp2 = boolc( temp4 = 0 ).
@@ -1472,12 +1472,12 @@ CLASS ltcl_history IMPLEMENTATION.
 
   METHOD delete_removes_all.
 
-    z2ui5_cl_sql_history_api=>db_create( entry( 3 ) ).
-    z2ui5_cl_sql_history_api=>db_delete( ).
+    /z2ui5/cl_sql_history_api=>db_create( entry( 3 ) ).
+    /z2ui5/cl_sql_history_api=>db_delete( ).
 
     cl_abap_unit_assert=>assert_initial(
-        z2ui5_cl_utk_util_db=>load_multi_by_handle( uname  = sy-uname
-                                                handle = z2ui5_cl_sql_history_api=>c_handle_history ) ).
+        /z2ui5/cl_utk_util_db=>load_multi_by_handle( uname  = sy-uname
+                                                handle = /z2ui5/cl_sql_history_api=>c_handle_history ) ).
 
   ENDMETHOD.
 

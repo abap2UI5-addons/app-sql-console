@@ -1,4 +1,4 @@
-CLASS z2ui5_cl_sql_query DEFINITION
+CLASS /z2ui5/cl_sql_query DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -236,7 +236,7 @@ CLASS z2ui5_cl_sql_query DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_sql_query IMPLEMENTATION.
+CLASS /z2ui5/cl_sql_query IMPLEMENTATION.
 
   METHOD run.
 
@@ -248,21 +248,21 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
     " an empty or negative cap is the default one, never every row
     DATA temp161 TYPE i.
     DATA lv_max_rows LIKE temp161.
-    DATA lt_clauses TYPE z2ui5_cl_sql_query=>ty_t_clauses.
+    DATA lt_clauses TYPE /z2ui5/cl_sql_query=>ty_t_clauses.
     DATA lv_union_rows TYPE i.
     DATA lv_union_order_by TYPE string.
     DATA lv_last TYPE i.
       DATA lv_before_last TYPE i.
-      FIELD-SYMBOLS <temp162> TYPE z2ui5_cl_sql_query=>ty_s_clauses.
+      FIELD-SYMBOLS <temp162> TYPE /z2ui5/cl_sql_query=>ty_s_clauses.
     DATA ls_first LIKE LINE OF lt_clauses.
     FIELD-SYMBOLS <temp3> LIKE LINE OF lt_clauses.
     DATA temp4 LIKE sy-tabix.
-    DATA ls_target TYPE z2ui5_cl_sql_query=>ty_s_target.
-      DATA ls_target2 TYPE z2ui5_cl_sql_query=>ty_s_target.
+    DATA ls_target TYPE /z2ui5/cl_sql_query=>ty_s_target.
+      DATA ls_target2 TYPE /z2ui5/cl_sql_query=>ty_s_target.
         DATA lv_first_cut TYPE i.
-    DATA lt_source TYPE z2ui5_cl_sql_query=>ty_t_source.
-    DATA temp163 TYPE z2ui5_cl_sql_query=>ty_s_result-tabname.
-    DATA temp164 TYPE z2ui5_cl_sql_query=>ty_s_source.
+    DATA lt_source TYPE /z2ui5/cl_sql_query=>ty_t_source.
+    DATA temp163 TYPE /z2ui5/cl_sql_query=>ty_s_result-tabname.
+    DATA temp164 TYPE /z2ui5/cl_sql_query=>ty_s_source.
     IF max_rows > 0.
       temp161 = max_rows.
     ELSE.
@@ -283,7 +283,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
     IF lv_last > 1.
       lv_before_last = lv_last - 1.
       LOOP AT lt_clauses REFERENCE INTO lr_clauses TO lv_before_last WHERE order_by IS NOT INITIAL.
-        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+        RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
           EXPORTING
             val = `SQL_PARSER_ERROR - the ORDER BY of a UNION belongs after its last SELECT`.
       ENDLOOP.
@@ -492,7 +492,7 @@ DATA lt_pos TYPE temp2.
       lv_rows = shift_left( val = lv_rows
                             sub = `0` ).
       IF strlen( lv_rows ) > 9.
-        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+        RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
           EXPORTING
             val = |SQL_PARSER_ERROR - UP TO { lv_rows } ROWS is too large|.
       ENDIF.
@@ -529,7 +529,7 @@ DATA lt_pos TYPE temp2.
 
     FIND FIRST OCCURRENCE OF `SELECT ` IN lv_mask IGNORING CASE MATCH OFFSET lv_select_offset.
     IF sy-subrc <> 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+      RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - no SELECT found in query`.
     ENDIF.
@@ -537,7 +537,7 @@ DATA lt_pos TYPE temp2.
     FIND FIRST OCCURRENCE OF ` FROM ` IN SECTION OFFSET lv_select_offset OF lv_mask
          IGNORING CASE MATCH OFFSET lv_from_offset.
     IF sy-subrc <> 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+      RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - no FROM found in query`.
     ENDIF.
@@ -545,7 +545,7 @@ DATA lt_pos TYPE temp2.
     lv_select_start = lv_select_offset + 7.
     lv_length = lv_from_offset - lv_select_start.
     IF lv_length <= 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+      RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - empty select list`.
     ENDIF.
@@ -936,8 +936,8 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
     DATA lv_table TYPE string.
     DATA lv_field TYPE string.
 
-    DATA lt_source TYPE z2ui5_cl_sql_query=>ty_t_source.
-    DATA temp192 TYPE z2ui5_cl_sql_query=>ty_t_item.
+    DATA lt_source TYPE /z2ui5/cl_sql_query=>ty_t_source.
+    DATA temp192 TYPE /z2ui5/cl_sql_query=>ty_t_item.
     DATA temp22 LIKE LINE OF temp192.
     DATA lr_item LIKE REF TO temp22.
           DATA temp193 TYPE string.
@@ -958,7 +958,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
         DATA lx_error TYPE REF TO cx_root.
     lt_source = get_sources( is_clauses-from ).
     IF lt_source IS INITIAL.
-      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+      RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - no data source found in FROM clause`.
     ENDIF.
@@ -1077,7 +1077,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
     ENDLOOP.
 
     IF lt_comp IS INITIAL.
-      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+      RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
         EXPORTING
           val = `SQL_PARSER_ERROR - empty select list`.
     ENDIF.
@@ -1088,7 +1088,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
                                                      p_table_kind = cl_abap_tabledescr=>tablekind_std
                                                      p_unique     = abap_false ).
       CATCH cx_root INTO lx_error.
-        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+        RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
           EXPORTING
             val = lx_error.
     ENDTRY.
@@ -1134,7 +1134,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
       ENDIF.
     ENDLOOP.
 
-    RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+    RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
       EXPORTING
         val = |SQL_PARSER_ERROR - field { val } not found in FROM clause|.
 
@@ -1150,7 +1150,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
                                          EXCEPTIONS type_not_found = 1
                                                     OTHERS         = 2 ).
     IF sy-subrc <> 0.
-      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+      RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
         EXPORTING
           val = |SQL_PARSER_ERROR - table { val } not found|.
     ENDIF.
@@ -1159,7 +1159,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
         temp203 ?= lo_descr.
         result = temp203.
       CATCH cx_sy_move_cast_error.
-        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+        RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
           EXPORTING
             val = |SQL_PARSER_ERROR - { val } is not a structured data source|.
     ENDTRY.
@@ -1173,7 +1173,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
     DATA lv_suffix TYPE i.
       DATA temp23 LIKE sy-subrc.
     DATA temp204 TYPE abap_componentdescr.
-    DATA temp205 TYPE z2ui5_cl_sql_query=>ty_s_field.
+    DATA temp205 TYPE /z2ui5/cl_sql_query=>ty_s_field.
 
     lv_number = lines( ct_comp ) + 1.
 
@@ -1357,8 +1357,8 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
           DATA temp213 LIKE sy-tabix.
           DATA temp4 TYPE xsdboolean.
       DATA lv_name LIKE lv_token.
-      DATA ls_field TYPE z2ui5_cl_sql_query=>ty_s_field.
-      DATA temp214 TYPE z2ui5_cl_sql_query=>ty_s_order.
+      DATA ls_field TYPE /z2ui5/cl_sql_query=>ty_s_field.
+      DATA temp214 TYPE /z2ui5/cl_sql_query=>ty_s_order.
     temp211 = tokenize( order_by ).
     LOOP AT temp211 INTO lv_token.
 
@@ -1378,7 +1378,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
       ENDIF.
 
       IF lv_token = `PRIMARY` OR lv_token = `KEY`.
-        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+        RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
           EXPORTING
             val = `SQL_PARSER_ERROR - ORDER BY PRIMARY KEY is not supported after a UNION, name the columns`.
       ENDIF.
@@ -1391,7 +1391,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
       ENDIF.
       READ TABLE it_fieldlist INTO ls_field WITH KEY ref_field = lv_name.
       IF sy-subrc <> 0.
-        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+        RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
           EXPORTING
             val = |SQL_PARSER_ERROR - ORDER BY { lv_token } is no column of the UNION result|.
       ENDIF.
@@ -1446,7 +1446,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
     " sorted by every column, equal rows are adjacent
     DATA temp219 LIKE LINE OF it_fieldlist.
     DATA lr_field LIKE REF TO temp219.
-      DATA temp220 TYPE z2ui5_cl_sql_query=>ty_s_order.
+      DATA temp220 TYPE /z2ui5/cl_sql_query=>ty_s_order.
     LOOP AT it_fieldlist REFERENCE INTO lr_field.
       CLEAR temp220.
       temp220-name = lr_field->field.
@@ -1469,7 +1469,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
           HAVING (is_clauses-having)
           ORDER BY (is_clauses-order_by).
       CATCH cx_root INTO lx_error.
-        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
+        RAISE EXCEPTION TYPE /z2ui5/cx_utk_util_error
           EXPORTING
             val = lx_error.
     ENDTRY.
