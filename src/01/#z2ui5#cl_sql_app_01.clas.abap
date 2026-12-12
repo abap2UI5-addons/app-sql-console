@@ -286,25 +286,25 @@ CLASS /z2ui5/cl_sql_app_01 IMPLEMENTATION.
         )->a( n = `selectionChange` v = client->_event( val = `HISTORY_LOAD` )
         )->a( n = `sticky` v = `ColumnHeaders,HeaderToolbar`
         )->ele( `headerToolbar`
-        )->ele( `OverflowToolbar`
-        )->tag( `Title`
-        )->a( n = `text` v = `Query History`
-        )->tag( `ToolbarSpacer`
-        )->tag( `Button`
-        )->a( n = `text` v = `New`
-        )->a( n = `press` v = client->_event( `HISTORY_CREATE` )
-        )->a( n = `icon` v = `sap-icon://create`
-        )->tag( `Button`
-        )->a( n = `text` v = `Clear`
-        )->a( n = `press` v = client->_event( `HISTORY_CLEAR` )
-        )->a( n = `icon` v = `sap-icon://delete`
-        )->end(
+            )->ele( `OverflowToolbar`
+                )->tag( `Title`
+                    )->a( n = `text` v = `Query History`
+                )->tag( `ToolbarSpacer`
+                )->tag( `Button`
+                    )->a( n = `text` v = `New`
+                    )->a( n = `press` v = client->_event( `HISTORY_CREATE` )
+                    )->a( n = `icon` v = `sap-icon://create`
+                )->tag( `Button`
+                    )->a( n = `text` v = `Clear`
+                    )->a( n = `press` v = client->_event( `HISTORY_CLEAR` )
+                    )->a( n = `icon` v = `sap-icon://delete`
+            )->end(
         )->end(
         )->tag( `StandardListItem`
-        )->a( n = `title` v = `{S_DB/TABNAME} - {DATE} {TIME}`
-        )->a( n = `description` v = `{S_DB/SQL_COMMAND}`
-        )->a( n = `info` v = `{S_DB/COUNTER}`
-        )->a( n = `selected` v = `{SELKZ}` ).
+            )->a( n = `title` v = `{S_DB/TABNAME} - {DATE} {TIME}`
+            )->a( n = `description` v = `{S_DB/SQL_COMMAND}`
+            )->a( n = `info` v = `{S_DB/COUNTER}`
+            )->a( n = `selected` v = `{SELKZ}` ).
 
   ENDMETHOD.
 
@@ -404,12 +404,12 @@ CLASS /z2ui5/cl_sql_app_01 IMPLEMENTATION.
   METHOD preview_view.
 
     DATA(lo_view_nested) = /z2ui5/cl_ui5_view_builder=>factory(
-                               )->ele( n = `View` ns = `mvc`
-                               )->a( n = `xmlns` v = `sap.m`
-                               )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
-                               )->a( n = `xmlns:table` v = `sap.ui.table`
-                               )->a( n = `displayBlock` v = `true`
-                               )->a( n = `height` v = `100%` ).
+        )->ele( n = `View` ns = `mvc`
+            )->a( n = `xmlns` v = `sap.m`
+            )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
+            )->a( n = `xmlns:table` v = `sap.ui.table`
+            )->a( n = `displayBlock` v = `true`
+            )->a( n = `height` v = `100%` ).
 
     IF ms_draft-s_preview-tab IS BOUND.
       FIELD-SYMBOLS <tab> TYPE table.
@@ -417,41 +417,41 @@ CLASS /z2ui5/cl_sql_app_01 IMPLEMENTATION.
       ASSIGN mr_preview_tab->* TO <tab>.
 
       DATA(tab) = lo_view_nested->ele( n = `Table` ns = `table`
-                      )->a( n = `id` v = `previewTab`
-                      )->a( n = `rows` v = client->_bind( <tab> )
-                      )->a( n = `editable` b = abap_false
-                      )->a( n = `alternateRowColors` b = abap_true
-                      )->a( n = `showColumnVisibilityMenu` b = abap_true
-                      )->a( n = `enableSelectAll` b = abap_false
-                      )->a( n = `selectionBehavior` v = `RowOnly`
-                      )->a( n = `visibleRowCountMode` v = `Interactive`
-                      )->a( n = `visibleRowCount` v = `7`
-                      )->a( n = `selectionMode` v = `None` ).
+          )->a( n = `id` v = `previewTab`
+          )->a( n = `rows` v = client->_bind( <tab> )
+          )->a( n = `editable` b = abap_false
+          )->a( n = `alternateRowColors` b = abap_true
+          )->a( n = `showColumnVisibilityMenu` b = abap_true
+          )->a( n = `enableSelectAll` b = abap_false
+          )->a( n = `selectionBehavior` v = `RowOnly`
+          )->a( n = `visibleRowCountMode` v = `Interactive`
+          )->a( n = `visibleRowCount` v = `7`
+          )->a( n = `selectionMode` v = `None` ).
       tab->ele( n = `extension` ns = `table`
           )->ele( `OverflowToolbar`
-          )->a( n = `width` v = `100%`
-          )->tag( `Title`
-          )->a( n = `text` v = client->_bind( ms_draft-s_preview-title )
-          )->tag( `ToolbarSpacer`
-          )->tag( `Input`
-          )->a( n = `width` v = `30%`
-          )->a( n = `value` v = client->_bind( ms_draft-s_preview-search_field )
-          )->a( n = `description` v = `All Column Search`
-          )->a( n = `submit` v = client->_event( `PREVIEW_SEARCH` )
-          )->tag( `Button`
-          )->a( n = `text` v = `Filter`
-          )->a( n = `press` v = client->_event( `PREVIEW_FILTER` )
-          )->a( n = `icon` v = `sap-icon://filter`
-          )->tag( `Button`
-          )->a( n = `tooltip` v = `Clear Filter`
-          )->a( n = `press` v = client->_event( `PREVIEW_CLEAR_FILTER` )
-          )->a( n = `icon` v = `sap-icon://clear-filter`
-          )->tag( `ToolbarSpacer`
-          )->tag( `Button`
-          )->a( n = `tooltip` v = `Export to Excel`
-          )->a( n = `press` v = client->_event( `PREVIEW_EXPORT` )
-          )->a( n = `icon` v = `sap-icon://excel-attachment`
-          )->a( n = `type` v = `Emphasized` ).
+              )->a( n = `width` v = `100%`
+              )->tag( `Title`
+                  )->a( n = `text` v = client->_bind( ms_draft-s_preview-title )
+              )->tag( `ToolbarSpacer`
+              )->tag( `Input`
+                  )->a( n = `width` v = `30%`
+                  )->a( n = `value` v = client->_bind( ms_draft-s_preview-search_field )
+                  )->a( n = `description` v = `All Column Search`
+                  )->a( n = `submit` v = client->_event( `PREVIEW_SEARCH` )
+              )->tag( `Button`
+                  )->a( n = `text` v = `Filter`
+                  )->a( n = `press` v = client->_event( `PREVIEW_FILTER` )
+                  )->a( n = `icon` v = `sap-icon://filter`
+              )->tag( `Button`
+                  )->a( n = `tooltip` v = `Clear Filter`
+                  )->a( n = `press` v = client->_event( `PREVIEW_CLEAR_FILTER` )
+                  )->a( n = `icon` v = `sap-icon://clear-filter`
+              )->tag( `ToolbarSpacer`
+              )->tag( `Button`
+                  )->a( n = `tooltip` v = `Export to Excel`
+                  )->a( n = `press` v = client->_event( `PREVIEW_EXPORT` )
+                  )->a( n = `icon` v = `sap-icon://excel-attachment`
+                  )->a( n = `type` v = `Emphasized` ).
 
       DATA(lt_fields) = /z2ui5/cl_utk_util_context=>rtti_get_t_attri_by_any( <tab> ).
 
@@ -462,11 +462,11 @@ CLASS /z2ui5/cl_sql_app_01 IMPLEMENTATION.
             )->a( n = `sortProperty` t = lv_field-name
             )->a( n = `filterProperty` t = lv_field-name
             )->tag( `Text`
-            )->a( n = `text` t = lv_field-name
+                )->a( n = `text` t = lv_field-name
             )->ele( n = `template` ns = `table`
-            )->tag( `Label`
-            )->a( n = `text` v = `{` && lv_field-name && `}`
-            )->a( n = `wrapping` b = abap_true ).
+                )->tag( `Label`
+                    )->a( n = `text` v = `{` && lv_field-name && `}`
+                    )->a( n = `wrapping` b = abap_true ).
       ENDLOOP.
 
     ELSE.
@@ -702,78 +702,78 @@ CLASS /z2ui5/cl_sql_app_01 IMPLEMENTATION.
   METHOD z2ui5_view_display.
 
     DATA(view) = /z2ui5/cl_ui5_view_builder=>factory(
-                     )->ele( n = `View` ns = `mvc`
-                     )->a( n = `xmlns` v = `sap.m`
-                     )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
-                     )->a( n = `xmlns:editor` v = `sap.ui.codeeditor`
-                     )->a( n = `xmlns:layout` v = `sap.ui.layout`
-                     )->a( n = `displayBlock` v = `true`
-                     )->a( n = `height` v = `100%` ).
+        )->ele( n = `View` ns = `mvc`
+            )->a( n = `xmlns` v = `sap.m`
+            )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
+            )->a( n = `xmlns:editor` v = `sap.ui.codeeditor`
+            )->a( n = `xmlns:layout` v = `sap.ui.layout`
+            )->a( n = `displayBlock` v = `true`
+            )->a( n = `height` v = `100%` ).
     DATA(page) = view->ele( `Shell`
-                     )->a( n = `appWidthLimited` v = client->_bind( ms_draft-appwidthlimited )
-                     )->ele( `Page`
-                     )->a( n = `title` v = `ABAP SQL Console`
-                     )->a( n = `navButtonPress` v = client->_event( `BACK` )
-                     )->a( n = `showNavButton` b = abap_true
-                     )->ele( `headerContent`
-                     )->ele( `OverflowToolbar`
-                     )->tag( `Label`
-                     )->a( n = `text` v = `Max Rows`
-                     )->tag( `Input`
-                     )->a( n = `width` v = `15%`
-                     )->a( n = `value` v = client->_bind( ms_draft-sql_max_rows )
-                     )->tag( `Button`
-                     )->a( n = `text` v = `Run`
-                     )->a( n = `press` v = client->_event( `RUN` )
-                     )->a( n = `type` v = `Emphasized`
-                     )->tag( `ToolbarSpacer`
-                     )->tag( `Label`
-                     )->a( n = `text` v = `Shell`
-                     )->tag( `Switch`
-                     )->a( n = `state` v = client->_bind( ms_draft-appwidthlimited )
-                     )->tag( `Link`
-                     )->a( n = `text` v = `Project on GitHub`
-                     )->a( n = `target` v = `_blank`
-                     )->a( n = `href` v = `https://github.com/abap2UI5-addons/app-sql-console`
-                     )->end(
-                     )->end( ).
+        )->a( n = `appWidthLimited` v = client->_bind( ms_draft-appwidthlimited )
+        )->ele( `Page`
+            )->a( n = `title` v = `ABAP SQL Console`
+            )->a( n = `navButtonPress` v = client->_event( `BACK` )
+            )->a( n = `showNavButton` b = abap_true
+            )->ele( `headerContent`
+                )->ele( `OverflowToolbar`
+                    )->tag( `Label`
+                        )->a( n = `text` v = `Max Rows`
+                    )->tag( `Input`
+                        )->a( n = `width` v = `15%`
+                        )->a( n = `value` v = client->_bind( ms_draft-sql_max_rows )
+                    )->tag( `Button`
+                        )->a( n = `text` v = `Run`
+                        )->a( n = `press` v = client->_event( `RUN` )
+                        )->a( n = `type` v = `Emphasized`
+                    )->tag( `ToolbarSpacer`
+                    )->tag( `Label`
+                        )->a( n = `text` v = `Shell`
+                    )->tag( `Switch`
+                        )->a( n = `state` v = client->_bind( ms_draft-appwidthlimited )
+                    )->tag( `Link`
+                        )->a( n = `text` v = `Project on GitHub`
+                        )->a( n = `target` v = `_blank`
+                        )->a( n = `href` v = `https://github.com/abap2UI5-addons/app-sql-console`
+                )->end(
+            )->end( ).
 
     DATA(cont_main) = page->ele( n = `ResponsiveSplitter` ns = `layout`
-                          )->ele( n = `PaneContainer` ns = `layout`
-                          )->a( n = `orientation` v = `Vertical` ).
+        )->ele( n = `PaneContainer` ns = `layout`
+            )->a( n = `orientation` v = `Vertical` ).
 
     DATA(cont_sub) = cont_main->ele( n = `PaneContainer` ns = `layout`
-                         )->a( n = `orientation` v = `Horizontal` ).
+        )->a( n = `orientation` v = `Horizontal` ).
 
     DATA(view_sql) = cont_sub->ele( n = `SplitPane` ns = `layout`
-                         )->a( n = `requiredParentWidth` v = `600`
-                         )->ele( n = `layoutData` ns = `layout`
-                         )->ele( n = `SplitterLayoutData` ns = `layout`
-                         )->a( n = `size` v = client->_bind( ms_draft-sql_cont_size )
-                         )->end(
-                         )->end( ).
+        )->a( n = `requiredParentWidth` v = `600`
+        )->ele( n = `layoutData` ns = `layout`
+            )->ele( n = `SplitterLayoutData` ns = `layout`
+                )->a( n = `size` v = client->_bind( ms_draft-sql_cont_size )
+            )->end(
+        )->end( ).
 
     sql_view_display( view_sql ).
 
     DATA(view_history) = cont_sub->ele( n = `SplitPane` ns = `layout`
-                             )->a( n = `requiredParentWidth` v = `400`
-                             )->ele( n = `layoutData` ns = `layout`
-                             )->ele( n = `SplitterLayoutData` ns = `layout`
-                             )->a( n = `size` v = client->_bind( ms_draft-history_cont_size )
-                             )->end(
-                             )->end( ).
+        )->a( n = `requiredParentWidth` v = `400`
+        )->ele( n = `layoutData` ns = `layout`
+            )->ele( n = `SplitterLayoutData` ns = `layout`
+                )->a( n = `size` v = client->_bind( ms_draft-history_cont_size )
+            )->end(
+        )->end( ).
 
     history_view( view_history ).
 
     cont_main->ele( n = `SplitPane` ns = `layout`
         )->a( n = `requiredParentWidth` v = `400`
         )->ele( n = `layoutData` ns = `layout`
-        )->ele( n = `SplitterLayoutData` ns = `layout`
-        )->a( n = `size` v = client->_bind( ms_draft-s_preview-cont_size )
-        )->end(
+            )->ele( n = `SplitterLayoutData` ns = `layout`
+                )->a( n = `size` v = client->_bind( ms_draft-s_preview-cont_size )
+            )->end(
         )->end(
         )->ele( `VBox`
-        )->a( n = `id` v = `preview` ).
+            )->a( n = `id` v = `preview` ).
 
     preview_view( ).
 
