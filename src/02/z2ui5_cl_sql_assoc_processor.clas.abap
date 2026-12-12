@@ -45,7 +45,7 @@ class z2ui5_cl_sql_assoc_processor implementation.
       CLEAR ls_source_data.
       ls_source_data-component_name = ls_selected_row_data-name.
       ls_source_data-value = ls_selected_row_data-value.
-      APPEND ls_source_data TO lt_source_data.
+      INSERT ls_source_data INTO TABLE lt_source_data.
     ENDLOOP.
 
     TRY.
