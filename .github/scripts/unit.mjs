@@ -47,7 +47,7 @@ const CONFIG = {
   repos: [
     // the release the abaplint configs pin, moved with them by
     // scripts/core-pin.mjs (abap2UI5 CONVENTIONS §9)
-    { name: "abap2UI5", url: "https://github.com/abap2UI5/abap2UI5", ref: "1.151.0" },
+    { name: "abap2UI5", url: "https://github.com/abap2UI5/abap2UI5", ref: "1.152.0" },
     { name: "ui-kit", url: "https://github.com/abap2UI5-addons/ui-toolkit", ref: "main" },
   ],
   // copied into <abap2UI5>/src/<into>/: entries relative to <from>/src
