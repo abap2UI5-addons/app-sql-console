@@ -80,7 +80,7 @@ CLASS lcl_data_source_utils DEFINITION CREATE PRIVATE FRIENDS ltc_data_source_ut
     METHODS:
       read_entity_columns
         IMPORTING
-          !i_entity_name  TYPE string
+          i_entity_name  TYPE string
         RETURNING
           VALUE(r_result) TYPE ddentity_column_tab
         RAISING
@@ -88,13 +88,13 @@ CLASS lcl_data_source_utils DEFINITION CREATE PRIVATE FRIENDS ltc_data_source_ut
 
       tabl_fields_2_columns
         IMPORTING
-          !i_fields       TYPE ty_tabl_fields
+          i_fields       TYPE ty_tabl_fields
         RETURNING
           VALUE(r_result) TYPE ddentity_column_tab,
 
       view_fields_2_columns
         IMPORTING
-          !i_fields       TYPE ty_view_fields
+          i_fields       TYPE ty_view_fields
         RETURNING
           VALUE(r_result) TYPE ddentity_column_tab.
 
@@ -177,7 +177,7 @@ CLASS lcl_data_source_utils IMPLEMENTATION.
       column-entityname  = <field>-viewname.
       column-description = <field>-ddtext.
       column-fieldname = <field>-viewfield.
-      APPEND column TO r_result.
+      INSERT column INTO TABLE r_result.
     ENDLOOP.
 
   ENDMETHOD.
@@ -190,7 +190,7 @@ CLASS lcl_data_source_utils IMPLEMENTATION.
       MOVE-CORRESPONDING <field> TO column.
       column-entityname  = <field>-tabname.
       column-description = <field>-ddtext.
-      APPEND column TO r_result.
+      INSERT column INTO TABLE r_result.
     ENDLOOP.
 
   ENDMETHOD.
@@ -234,17 +234,17 @@ CLASS cl_adt_dp_cds_assoc_osql_map DEFINITION
 
     METHODS constructor
       IMPORTING
-        !i_entity_name        TYPE string
-        !i_association_name   TYPE string
-        !i_target_data_source TYPE string
-        !i_source_data        TYPE ty_component_values
-        !i_param_values       TYPE string
+        i_entity_name        TYPE string
+        i_association_name   TYPE string
+        i_target_data_source TYPE string
+        i_source_data        TYPE ty_component_values
+        i_param_values       TYPE string
       RAISING
         cx_dd_sobject_get
         cx_dd_sobject.
     METHODS get_statement
       EXPORTING
-        !e_statement TYPE string
+        e_statement TYPE string
       RAISING
         cx_dd_sobject_get
         cx_dd_ddl_check.
@@ -283,7 +283,7 @@ CLASS cl_adt_dp_cds_assoc_osql_map DEFINITION
 
     METHODS convert_statement
       IMPORTING
-        !i_statement            TYPE string
+        i_statement            TYPE string
       RETURNING
         VALUE(r_osql_statement) TYPE ty_open_sql_statement
       RAISING

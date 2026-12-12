@@ -296,7 +296,7 @@ CLASS z2ui5_cl_sql_query IMPLEMENTATION.
                              select_list = ls_target2-select_list
                    CHANGING  ct_data     = <lt_part> ).
 
-      APPEND LINES OF <lt_part> TO <lt_result>.
+      INSERT LINES OF <lt_part> INTO TABLE <lt_result>.
 
       IF lr_clauses->union_all = abap_false.
         delete_duplicates( EXPORTING it_fieldlist = ls_target-fieldlist
