@@ -398,9 +398,9 @@ DATA lt_line TYPE temp1.
     DATA lv_query TYPE string.
     DATA lv_mask TYPE string.
       DATA lv_found TYPE abap_bool.
-      DATA temp1 TYPE xsdboolean.
+      DATA temp5 TYPE xsdboolean.
       DATA temp167 TYPE string.
-      DATA temp2 TYPE xsdboolean.
+      DATA temp6 TYPE xsdboolean.
     lv_query = normalize( query ).
     " keywords are searched in the masked copy, so a literal never splits the query
     lv_mask = mask_literals( lv_query ).
@@ -409,8 +409,8 @@ DATA lt_line TYPE temp1.
       CLEAR lv_kind.
       FIND FIRST OCCURRENCE OF REGEX ` UNION (ALL |DISTINCT )?SELECT ` IN lv_mask IGNORING CASE
            MATCH OFFSET lv_offset MATCH LENGTH lv_length SUBMATCHES lv_kind.
-      temp1 = boolc( sy-subrc = 0 ).
-      lv_found = temp1.
+      temp5 = boolc( sy-subrc = 0 ).
+      lv_found = temp5.
       IF lv_found = abap_true.
         temp167 = substring( val = lv_query
 len = lv_offset ).
@@ -425,8 +425,8 @@ len = lv_offset ).
         EXIT.
       ENDIF.
       " the kind of this UNION belongs to the segment after it
-      temp2 = boolc( to_upper( condense( lv_kind ) ) = `ALL` ).
-      lv_union_all = temp2.
+      temp6 = boolc( to_upper( condense( lv_kind ) ) = `ALL` ).
+      lv_union_all = temp6.
       " the next segment starts at its SELECT
       lv_offset = lv_offset + lv_length - 7.
       lv_query = lv_query+lv_offset.
@@ -715,7 +715,7 @@ DATA lt_pos TYPE temp2.
     DATA lr_token LIKE REF TO temp179.
       DATA lv_token TYPE string.
       DATA lv_check_join TYPE abap_bool.
-      DATA temp3 TYPE xsdboolean.
+      DATA temp7 TYPE xsdboolean.
             DATA lv_last TYPE i.
             FIELD-SYMBOLS <temp180> LIKE LINE OF result.
             DATA temp181 LIKE sy-tabix.
@@ -728,9 +728,9 @@ DATA lt_pos TYPE temp2.
     LOOP AT lt_token REFERENCE INTO lr_token.
 
       lv_token = lr_token->*.
-      temp3 = boolc( lv_token = `JOIN` OR lv_token = `INNER` OR lv_token = `LEFT`
+      temp7 = boolc( lv_token = `JOIN` OR lv_token = `INNER` OR lv_token = `LEFT`
 OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
-      lv_check_join = temp3.
+      lv_check_join = temp7.
 
       CASE lv_state.
 
@@ -1355,7 +1355,7 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
       DATA lv_last TYPE i.
           FIELD-SYMBOLS <temp212> LIKE LINE OF result.
           DATA temp213 LIKE sy-tabix.
-          DATA temp4 TYPE xsdboolean.
+          DATA temp8 TYPE xsdboolean.
       DATA lv_name LIKE lv_token.
       DATA ls_field TYPE /z2ui5/cl_sql_query=>ty_s_field.
       DATA temp214 TYPE /z2ui5/cl_sql_query=>ty_s_order.
@@ -1371,8 +1371,8 @@ OR lv_token = `RIGHT` OR lv_token = `OUTER` OR lv_token = `CROSS` ).
           IF sy-subrc <> 0.
             ASSERT 1 = 0.
           ENDIF.
-          temp4 = boolc( lv_token = `DESCENDING` ).
-          <temp212>-descending = temp4.
+          temp8 = boolc( lv_token = `DESCENDING` ).
+          <temp212>-descending = temp8.
         ENDIF.
         CONTINUE.
       ENDIF.
