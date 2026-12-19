@@ -126,7 +126,7 @@ class z2ui5_cl_sql_native_console implementation.
 
       data(event_name) = cond #( when me->state->event_awaiting_response is not initial
                                  then me->state->event_awaiting_response
-                                 else me->a_ui5_client->get( )-event ).
+                                 else me->a_ui5_client->get_event( ) ).
 
       read table me->events( ) with key id = event_name into data(event) transporting ref.
 
