@@ -590,7 +590,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
           RETURN.
         ENDIF.
 
-        IF client->get( )-check_on_navigated = abap_true.
+        IF client->check_on_navigated( ).
           z2ui5_on_callback( ).
           RETURN.
         ENDIF.
@@ -648,7 +648,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
   METHOD z2ui5_on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `START`.
         z2ui5_on_init_set_app( ).
 
