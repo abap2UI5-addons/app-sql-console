@@ -676,9 +676,6 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       WHEN `HISTORY_LOAD`.
         history_on_load( ).
 
-      WHEN `BACK`.
-        client->nav_app_leave( client->get_app( client->get( )-s_draft-id_prev_app_stack ) ).
-
     ENDCASE.
 
   ENDMETHOD.
@@ -713,8 +710,8 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
         )->a( n = `appWidthLimited` v = client->_bind( ms_draft-appwidthlimited )
         )->ele( `Page`
             )->a( n = `title` v = `ABAP SQL Console`
-            )->a( n = `navButtonPress` v = client->_event( `BACK` )
-            )->a( n = `showNavButton` b = abap_true
+            )->a( n = `navButtonPress` v = client->_event_nav_app_leave( )
+            )->a( n = `showNavButton` b = client->check_app_prev_stack( )
             )->ele( `headerContent`
                 )->ele( `OverflowToolbar`
                     )->tag( `Label`
