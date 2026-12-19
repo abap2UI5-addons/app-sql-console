@@ -704,7 +704,8 @@ class data_result_view implementation.
 
     me->a_ui5_client->nest_view_display( val = me->a_parser->stringify( )
                                          id = `preview` ##NO_TEXT
-                                         method_insert = `addItem` ).
+                                         method_insert = `addItem`
+                                         method_destroy = `removeAllItems` ).
 
     r_val = me.
 
