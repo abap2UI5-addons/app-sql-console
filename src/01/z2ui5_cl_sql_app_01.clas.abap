@@ -622,11 +622,8 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       CATCH cx_root ##NO_HANDLER.
     ENDTRY.
 
-    TRY.
-        z2ui5_view_display( ).
-        RETURN.
-      CATCH cx_root ##NO_HANDLER.
-    ENDTRY.
+    " no popup came back - a restored draft: draw the console again
+    z2ui5_view_display( ).
 
   ENDMETHOD.
 
