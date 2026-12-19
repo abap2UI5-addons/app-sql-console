@@ -683,7 +683,6 @@ class data_result_view implementation.
 
             column->tag( `Text`
                 )->a( n = `text` v = field->*-name
-                )->a( n = `emptyIndicatorMode` b = abap_true
                 )->a( n = `renderWhitespace` b = abap_true
                 )->a( n = `wrapping` b = abap_false
                 )->ele( n = `template` ns = `table`
