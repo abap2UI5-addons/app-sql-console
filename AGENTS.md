@@ -86,8 +86,9 @@ ABAP with backtick string literals and string templates (`|…{ }…|`). The
 
 ## Validation
 
-Run `npm run check` before considering changes complete: it runs the same steps
-as CI, and all of them must pass. CI comes from the shared CI template of
+Run `npm run check`, `npm run check:702` and `npm run unit` before considering
+changes complete: together they run the same steps as CI, and all of them must
+pass. CI comes from the shared CI template of
 abap2UI5-addons (reusable workflows in
 [rap-runtime](https://github.com/abap2UI5-addons/rap-runtime/blob/main/.github/ci/README.md),
 pinned by commit in the `uses:` lines and moved by `bump-deps`); `ci` runs

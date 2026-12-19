@@ -13,8 +13,8 @@ npm run check
 
 `npm run check` is the same set of steps the workflows run on a pull request,
 so a green run locally is a green run there. `npm test` is an alias for it.
-The ABAP Unit tests run separately with `npm run unit` (CI: the `unit` job of `ci`), on
-abap2UI5's transpiled Node runtime.
+The 7.02 gate runs separately with `npm run check:702`, and the ABAP Unit tests
+with `npm run unit` (CI: the `unit` job of `ci`), on abap2UI5's transpiled Node runtime.
 
 ## What the gates are
 
@@ -22,9 +22,10 @@ abap2UI5's transpiled Node runtime.
 | --- | --- |
 | `npm run lint` | abaplint: syntax and style, resolved against the abap2UI5 core and the sibling addons |
 | `npm run check:cloud` | the same source compiles under ABAP Cloud restrictions — all but `src/02`, the ADBC console, which is Standard ABAP only |
-| `npm run check:abap2ui5` | [abap2UI5-linter](https://github.com/abap2UI5/linter): the app class and the view it builds, judged together — controls, members, bindings, the UI5 version floor, and a headless render of every view |
+| `npm run check:702` | the 7.02 downport: a scratch copy of `src/` in `build/702`, downported and linted with `.github/abaplint/abap_702.jsonc`, without `src/02` (`.github/scripts/check-702.sh`) - `src/` is never rewritten |
+| `npm run check:abap2ui5` | [abap2UI5-linter](https://github.com/abap2UI5/linter): the app classes and the views they build, judged together — controls, members, bindings, the UI5 version floor, and a headless render of every view |
 | `npm run unit` | the ABAP Unit tests, transpiled and run on Node (`.github/scripts/unit.mjs`) |
-| `npm run rename` | the namespace rename still applies cleanly; `src/02` is linted but left out of the renamed output (see `.github/abaplint/rename.json`) |
+| `npm run rename` | the namespace rename still applies cleanly; `src/02` is left out of the renamed output (`config.renameSkip` in `package.json`) |
 
 The abap2UI5-linter keeps a baseline in `abap2ui5lint-baseline.json`. Findings
 recorded there are counted and never listed; a **new** finding fails the gate,

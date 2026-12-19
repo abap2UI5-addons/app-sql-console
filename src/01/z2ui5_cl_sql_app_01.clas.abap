@@ -590,7 +590,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
           RETURN.
         ENDIF.
 
-        IF client->get( )-check_on_navigated = abap_true.
+        IF client->check_on_navigated( ).
           z2ui5_on_callback( ).
           RETURN.
         ENDIF.
@@ -622,11 +622,8 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
       CATCH cx_root ##NO_HANDLER.
     ENDTRY.
 
-    TRY.
-        z2ui5_view_display( ).
-        RETURN.
-      CATCH cx_root ##NO_HANDLER.
-    ENDTRY.
+    " no popup came back - a restored draft: draw the console again
+    z2ui5_view_display( ).
 
   ENDMETHOD.
 
@@ -648,7 +645,7 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
   METHOD z2ui5_on_event.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN `START`.
         z2ui5_on_init_set_app( ).
 
@@ -675,9 +672,6 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
 
       WHEN `HISTORY_LOAD`.
         history_on_load( ).
-
-      WHEN `BACK`.
-        client->nav_app_leave( client->get_app( client->get( )-s_draft-id_prev_app_stack ) ).
 
     ENDCASE.
 
@@ -713,8 +707,8 @@ CLASS z2ui5_cl_sql_app_01 IMPLEMENTATION.
         )->a( n = `appWidthLimited` v = client->_bind( ms_draft-appwidthlimited )
         )->ele( `Page`
             )->a( n = `title` v = `ABAP SQL Console`
-            )->a( n = `navButtonPress` v = client->_event( `BACK` )
-            )->a( n = `showNavButton` b = abap_true
+            )->a( n = `navButtonPress` v = client->_event_nav_app_leave( )
+            )->a( n = `showNavButton` b = client->check_app_prev_stack( )
             )->ele( `headerContent`
                 )->ele( `OverflowToolbar`
                     )->tag( `Label`

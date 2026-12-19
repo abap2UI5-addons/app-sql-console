@@ -683,7 +683,6 @@ class data_result_view implementation.
 
             column->tag( `Text`
                 )->a( n = `text` v = field->*-name
-                )->a( n = `emptyIndicatorMode` b = abap_true
                 )->a( n = `renderWhitespace` b = abap_true
                 )->a( n = `wrapping` b = abap_false
                 )->ele( n = `template` ns = `table`
@@ -705,7 +704,8 @@ class data_result_view implementation.
 
     me->a_ui5_client->nest_view_display( val = me->a_parser->stringify( )
                                          id = `preview` ##NO_TEXT
-                                         method_insert = `addItem` ).
+                                         method_insert = `addItem`
+                                         method_destroy = `removeAllItems` ).
 
     r_val = me.
 
