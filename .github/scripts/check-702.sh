@@ -27,13 +27,12 @@ git -C "$utk" checkout --quiet "$sha"
 (
   cd "$utk"
   cp .github/abaplint/abap_702.jsonc abaplint.jsonc
+  # the pinned commit may not set tableExpressionNotFound yet
+  sed -i 's/"downport": true/"downport": { "tableExpressionNotFound": "ASSERT 1 = 0." }/' abaplint.jsonc
   "$root/node_modules/.bin/abaplint" --fix abaplint.jsonc > /dev/null 2>&1 || true
-  find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +
 )
 
 cd "$build"
 # --fix exits non-zero while findings remain; the lint below decides
 npx abaplint --fix .github/abaplint/abap_702.jsonc > /dev/null 2>&1 || true
-# the same fix-up as npm run syfixes
-find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +
 npx abaplint .github/abaplint/abap_702.jsonc
