@@ -7,7 +7,7 @@ CLASS ltcl_test DEFINITION FINAL
         carrid TYPE string,
         seats  TYPE i,
       END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
     METHODS rows_read_back FOR TESTING RAISING cx_static_check.
     METHODS empty_result FOR TESTING RAISING cx_static_check.
@@ -20,10 +20,20 @@ CLASS ltcl_test IMPLEMENTATION.
   METHOD rows_read_back.
 
     DATA lt_back TYPE ty_t_row.
-    DATA(lt_rows) = VALUE ty_t_row( ( carrid = `AA` seats = 10 )
-                                    ( carrid = `LH` seats = 20 ) ).
+    DATA temp1 TYPE ty_t_row.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA lt_rows LIKE temp1.
+    DATA lv_xlsx TYPE xstring.
+    CLEAR temp1.
+    temp2-carrid = `AA`.
+    temp2-seats = 10.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-carrid = `LH`.
+    temp2-seats = 20.
+    INSERT temp2 INTO TABLE temp1.
+    lt_rows = temp1.
 
-    DATA(lv_xlsx) = z2ui5_cl_sql_export=>get_xlsx( lt_rows ).
+    lv_xlsx = z2ui5_cl_sql_export=>get_xlsx( lt_rows ).
 
     z2ui5_cl_utk_util_xlsx=>itab_by_xlsx( EXPORTING val    = lv_xlsx
                                      IMPORTING result = lt_back ).
@@ -37,7 +47,8 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lt_back TYPE ty_t_row.
     DATA lt_rows TYPE ty_t_row.
 
-    DATA(lv_xlsx) = z2ui5_cl_sql_export=>get_xlsx( lt_rows ).
+    DATA lv_xlsx TYPE xstring.
+    lv_xlsx = z2ui5_cl_sql_export=>get_xlsx( lt_rows ).
 
     cl_abap_unit_assert=>assert_not_initial( lv_xlsx ).
     z2ui5_cl_utk_util_xlsx=>itab_by_xlsx( EXPORTING val    = lv_xlsx
