@@ -1,3 +1,6 @@
 {
-  "abap2UI5-addons/ui-toolkit": { "branch": "main", "sha": "54aa7f2fd9260d3bf926df9c1afa3fe8b3732c53" }
+  "abap2UI5-addons/ui-toolkit": {
+    "branch": "main",
+    "sha": "c0e9a0660f9a9ebfb8b5e3d2ca92381b25ee12b4"
+  }
 }
